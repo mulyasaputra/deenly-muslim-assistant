@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="hijri_months">
+        <item>Muharram</item>
+        <item>Safar</item>
+        <item>Rabiul Awal</item>
+        <item>Rabiul Akhir</item>
+        <item>Jumadilawal</item>
+        <item>Jumadilakhir</item>
+        <item>Rajab</item>
+        <item>Sya\'ban</item>
+        <item>Ramadhan</item>
+        <item>Syawal</item>
+        <item>Dzulqa\'dah</item>
+        <item>Dzulhijjah</item>
+    </string-array>
+
+    <!-- Sunday first -->
+    <string-array name="weekdays_short">
+        <item>Ahd</item>
+        <item>Sen</item>
+        <item>Sel</item>
+        <item>Rab</item>
+        <item>Kam</item>
+        <item>Jum</item>
+        <item>Sab</item>
+    </string-array>
+
+    <string-array name="event_keys">
+        <item>1-1</item>
+        <item>1-10</item>
+        <item>3-12</item>
+        <item>7-27</item>
+        <item>8-15</item>
+        <item>9-1</item>
+        <item>9-21</item>
+        <item>10-1</item>
+        <item>12-8</item>
+        <item>12-9</item>
+        <item>12-10</item>
+    </string-array>
+    <string-array name="event_names">
+        <item>Tahun Baru Hijriah</item>
+        <item>Hari Asyura</item>
+        <item>Maulid Nabi</item>
+        <item>Isra Mi\'raj</item>
+        <item>Nisfu Sya\'ban</item>
+        <item>Awal Ramadhan</item>
+        <item>Awal Malam Lailatul Qadar</item>
+        <item>Idul Fitri</item>
+        <item>Mulai Haji</item>
+        <item>Hari Arafah</item>
+        <item>Idul Adha</item>
+    </string-array>
+
+    <string-array name="dua_cat_ids">
+        <item>morning</item>
+        <item>evening</item>
+        <item>after_prayer</item>
+        <item>sleep</item>
+        <item>prayer</item>
+        <item>wudu</item>
+        <item>masjid</item>
+        <item>food</item>
+        <item>home</item>
+        <item>travel</item>
+        <item>distress</item>
+        <item>forgiveness</item>
+        <item>illness</item>
+        <item>protection</item>
+        <item>dhikr</item>
+        <item>gratitude</item>
+        <item>guidance</item>
+        <item>knowledge</item>
+        <item>parents</item>
+        <item>marriage</item>
+        <item>children</item>
+        <item>grief</item>
+        <item>weather</item>
+        <item>business</item>
+        <item>night_prayer</item>
+        <item>hajj</item>
+        <item>quran_recitation</item>
+    </string-array>
+    <string-array name="dua_cat_names">
+        <item>Pagi</item>
+        <item>Petang</item>
+        <item>Setelah Sholat</item>
+        <item>Tidur</item>
+        <item>Dalam Sholat</item>
+        <item>Wudhu</item>
+        <item>Masjid</item>
+        <item>Makan &amp; Minum</item>
+        <item>Rumah</item>
+        <item>Perjalanan</item>
+        <item>Kesulitan</item>
+        <item>Ampunan</item>
+        <item>Sakit</item>
+        <item>Perlindungan</item>
+        <item>Dzikir</item>
+        <item>Syukur</item>
+        <item>Petunjuk</item>
+        <item>Ilmu</item>
+        <item>Orang Tua</item>
+        <item>Keluarga</item>
+        <item>Anak</item>
+        <item>Duka</item>
+        <item>Cuaca</item>
+        <item>Rezeki</item>
+        <item>Sholat Malam</item>
+        <item>Haji &amp; Umrah</item>
+        <item>Membaca Al-Qur\'an</item>
+    </string-array>
+
+    <!-- Values are UmmahAPI method keys; labels below match by index -->
+    <string-array name="method_keys">
+        <item>Singapore</item>
+        <item>MuslimWorldLeague</item>
+        <item>Egyptian</item>
+        <item>UmmAlQura</item>
+        <item>Karachi</item>
+        <item>JAKIM</item>
+        <item>Diyanet</item>
+    </string-array>
+    <string-array name="method_labels">
+        <item>Kemenag RI / MUIS (20°/18°)</item>
+        <item>Muslim World League</item>
+        <item>Mesir (Egyptian)</item>
+        <item>Umm al-Qura (Makkah)</item>
+        <item>Karachi</item>
+        <item>JAKIM Malaysia</item>
+        <item>Diyanet Turki</item>
+    </string-array>
+    <integer-array name="method_aladhan_ids">
+        <item>20</item>
+        <item>3</item>
+        <item>5</item>
+        <item>4</item>
+        <item>1</item>
+        <item>17</item>
+        <item>13</item>
+    </integer-array>
+
+    <integer-array name="pre_minutes_options">
+        <item>0</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+    </integer-array>
+</resources>

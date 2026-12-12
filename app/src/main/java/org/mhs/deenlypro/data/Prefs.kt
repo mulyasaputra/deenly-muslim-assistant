@@ -1,0 +1,174 @@
+package org.mhs.deenlypro.data
+
+import android.content.Context
+import android.content.SharedPreferences
+
+class Prefs(context: Context) {
+    private val appContext: Context = context.applicationContext
+    private val sp: SharedPreferences =
+        appContext.getSharedPreferences("deenly_prefs", Context.MODE_PRIVATE)
+
+    /** 0 = follow system, 1 = 24-hour, 2 = 12-hour (AM/PM) */
+    var timeFormat: Int
+        get() = sp.getInt("time_format", 0)
+        set(v) = sp.edit().putInt("time_format", v).apply()
+
+    fun use24h(): Boolean = when (timeFormat) {
+        1 -> true
+        2 -> false
+        else -> android.text.format.DateFormat.is24HourFormat(appContext)
+    }
+
+    // --- Location
+    var autoLocation: Boolean
+        get() = sp.getBoolean("auto_location", true)
+        set(v) = sp.edit().putBoolean("auto_location", v).apply()
+
+    var cityName: String?
+        get() = sp.getString("city_name", null)
+        set(v) = sp.edit().putString("city_name", v).apply()
+
+    var cityLat: Float
+        get() = sp.getFloat("city_lat", Float.NaN)
+        set(v) = sp.edit().putFloat("city_lat", v).apply()
+
+    var cityLng: Float
+        get() = sp.getFloat("city_lng", Float.NaN)
+        set(v) = sp.edit().putFloat("city_lng", v).apply()
+
+    fun savedPlace(): Place? {
+        val name = cityName ?: return null
+        val lat = cityLat
+        val lng = cityLng
+        if (lat.isNaN() || lng.isNaN()) return null
+        return Place(name, lat.toDouble(), lng.toDouble())
+    }
+
+    fun saveCity(place: Place) {
+        sp.edit()
+            .putString("city_name", place.name)
+            .putFloat("city_lat", place.lat.toFloat())
+            .putFloat("city_lng", place.lng.toFloat())
+            .apply()
+    }
+
+    /** Last position obtained from the device (kept so we stay stable while offline). */
+    fun lastAutoPlace(): Place? {
+        val name = sp.getString("auto_name", null) ?: return null
+        val lat = sp.getFloat("auto_lat", Float.NaN)
+        val lng = sp.getFloat("auto_lng", Float.NaN)
+        if (lat.isNaN() || lng.isNaN()) return null
+        return Place(name, lat.toDouble(), lng.toDouble())
+    }
+
+    fun saveAutoPlace(place: Place) {
+        sp.edit()
+            .putString("auto_name", place.name)
+            .putFloat("auto_lat", place.lat.toFloat())
+            .putFloat("auto_lng", place.lng.toFloat())
+            .apply()
+    }
+
+    // --- Calculation
+    var method: String
+        get() = sp.getString("method", "Singapore") ?: "Singapore"
+        set(v) = sp.edit().putString("method", v).apply()
+
+    var hanafi: Boolean
+        get() = sp.getBoolean("hanafi", false)
+        set(v) = sp.edit().putBoolean("hanafi", v).apply()
+
+    // --- Reminders
+    var notificationsEnabled: Boolean
+        get() = sp.getBoolean("notif_enabled", true)
+        set(v) = sp.edit().putBoolean("notif_enabled", v).apply()
+
+    var preMinutes: Int
+        get() = sp.getInt("pre_minutes", 10)
+        set(v) = sp.edit().putInt("pre_minutes", v).apply()
+
+    fun reminderEnabled(p: Prayer): Boolean =
+        sp.getBoolean("rem_" + p.key, p != Prayer.SUNRISE)
+
+    fun setReminderEnabled(p: Prayer, on: Boolean) {
+        sp.edit().putBoolean("rem_" + p.key, on).apply()
+    }
+
+    // --- Display
+    /** 0 = follow system, 1 = light, 2 = dark */
+    var theme: Int
+        get() = sp.getInt("theme", 0)
+        set(v) = sp.edit().putInt("theme", v).apply()
+
+    /** 0 = small, 1 = medium, 2 = large */
+    var arabicSize: Int
+        get() = sp.getInt("arabic_size", 1)
+        set(v) = sp.edit().putInt("arabic_size", v).apply()
+
+    /** Show the "Sholat Jumat" row in the tracker on Fridays. */
+    var showJumat: Boolean
+        get() = sp.getBoolean("show_jumat", true)
+        set(v) = sp.edit().putBoolean("show_jumat", v).apply()
+
+    var showTranslit: Boolean
+        get() = sp.getBoolean("show_translit", true)
+        set(v) = sp.edit().putBoolean("show_translit", v).apply()
+
+    /** 0 = Sederhana (Tanpa Simbol), 1 = Ejaan Indonesia (aa/ii/uu), 2 = Diakritik Simbol */
+    var translitStyle: Int
+        get() = sp.getInt("translit_style", 0)
+        set(v) = sp.edit().putInt("translit_style", v).apply()
+
+    // --- Quran
+    var lastSurah: Int
+        get() = sp.getInt("last_surah", 0)
+        set(v) = sp.edit().putInt("last_surah", v).apply()
+
+    var lastAyah: Int
+        get() = sp.getInt("last_ayah", 1)
+        set(v) = sp.edit().putInt("last_ayah", v).apply()
+
+    fun bookmarks(): List<Pair<Int, Int>> {
+        val set = sp.getStringSet("bookmarks", emptySet()) ?: emptySet()
+        return set.mapNotNull {
+            val parts = it.split(":")
+            if (parts.size == 2) {
+                val s = parts[0].toIntOrNull()
+                val a = parts[1].toIntOrNull()
+                if (s != null && a != null) Pair(s, a) else null
+            } else null
+        }.sortedWith(compareBy({ it.first }, { it.second }))
+    }
+
+    fun isBookmarked(surah: Int, ayah: Int): Boolean =
+        (sp.getStringSet("bookmarks", emptySet()) ?: emptySet()).contains("$surah:$ayah")
+
+    /** @return true if the ayah is bookmarked after the toggle. */
+    fun toggleBookmark(surah: Int, ayah: Int): Boolean {
+        val set = HashSet(sp.getStringSet("bookmarks", emptySet()) ?: emptySet())
+        val key = "$surah:$ayah"
+        val now = if (set.contains(key)) { set.remove(key); false } else { set.add(key); true }
+        sp.edit().putStringSet("bookmarks", set).apply()
+        return now
+    }
+
+    // --- Doa
+    fun favoriteDuas(): Set<Int> =
+        (sp.getStringSet("fav_duas", emptySet()) ?: emptySet()).mapNotNull { it.toIntOrNull() }.toSet()
+
+    fun toggleFavoriteDua(id: Int): Boolean {
+        val set = HashSet(sp.getStringSet("fav_duas", emptySet()) ?: emptySet())
+        val key = id.toString()
+        val now = if (set.contains(key)) { set.remove(key); false } else { set.add(key); true }
+        sp.edit().putStringSet("fav_duas", set).apply()
+        return now
+    }
+
+    var tasbihCount: Int
+        get() = sp.getInt("tasbih_count", 0)
+        set(v) = sp.edit().putInt("tasbih_count", v).apply()
+
+    var tasbihTarget: Int
+        get() = sp.getInt("tasbih_target", 33)
+        set(v) = sp.edit().putInt("tasbih_target", v).apply()
+}

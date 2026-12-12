@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Fixed brand colors -->
+    <color name="green_900">#0B3B36</color>
+    <color name="green_700">#0F4C45</color>
+    <color name="green_500">#16695D</color>
+    <color name="gold">#E8C27A</color>
+    <color name="gold_deep">#C8923A</color>
+    <color name="nav_bg">#0D2E2A</color>
+    <color name="nav_inactive">#B9CFC9</color>
+    <color name="on_dark">#F6F3EA</color>
+    <color name="on_dark_muted">#CFE3DD</color>
+    <color name="scrim_light">#24FFFFFF</color>
+    <color name="pattern_line">#24E8C27A</color>
+
+    <!-- Theme-dependent colors (overridden in values-night) -->
+    <color name="bg">#F6F3EA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#17231F</color>
+    <color name="muted">#55605B</color>
+    <color name="line">#E4DFD0</color>
+    <color name="line_soft">#EEE9DA</color>
+    <color name="accent">#0F4C45</color>
+    <color name="accent_fill">#0F4C45</color>
+    <color name="accent_soft">#E7F0ED</color>
+    <color name="chip_stroke">#D5CFBC</color>
+    <color name="switch_off">#C9C4B2</color>
+    <color name="seg_bg">#E9E4D3</color>
+    <color name="banner_bg">#FFF3D6</color>
+    <color name="nav_ripple">#2616695D</color>
+</resources>
