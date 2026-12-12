@@ -3,11 +3,15 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
 <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:orientation="vertical">
 
     <!-- Fixed Header: Hero Banner and Prayer Schedule Strip -->
@@ -16,21 +20,80 @@
         android:layout_height="wrap_content"
         android:clipChildren="false"
         android:clipToPadding="false"
+        android:elevation="2dp"
         android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/hero_wrap"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_hero"
+            android:clipToOutline="true">
+
+            <org.mhs.deenlypro.ui.StarPatternView
+                android:id="@+id/hero_pattern"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <ImageView
+                android:id="@+id/orn_crescent"
+                android:layout_width="150dp"
+                android:layout_height="150dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="92dp"
+                android:layout_marginEnd="-34dp"
+                android:alpha="0.2"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_orn_crescent" />
+
+            <ImageView
+                android:id="@+id/orn_star_1"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="124dp"
+                android:layout_marginEnd="128dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_orn_star" />
+
+            <ImageView
+                android:id="@+id/orn_star_2"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="214dp"
+                android:layout_marginEnd="56dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_orn_star" />
+
+            <ImageView
+                android:id="@+id/orn_star_3"
+                android:layout_width="11dp"
+                android:layout_height="11dp"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="262dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_orn_star" />
+
+            <ImageView
+                android:id="@+id/orn_star_4"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_gravity="top|end"
+                android:layout_marginTop="78dp"
+                android:layout_marginEnd="196dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_orn_star" />
 
         <FrameLayout
             android:id="@+id/hero"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_hero"
             android:paddingStart="24dp"
             android:paddingTop="28dp"
             android:paddingEnd="24dp"
             android:paddingBottom="36dp">
-
-            <org.mhs.deenlypro.ui.StarPatternView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -179,6 +242,7 @@
                         android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
+        </FrameLayout>
         </FrameLayout>
 
         <LinearLayout

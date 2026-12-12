@@ -256,4 +256,18 @@
     <string name="qibla_calibrate">Gerakkan ponsel membentuk angka 8 untuk mengkalibrasi kompas</string>
     <string name="qibla_no_sensor_title">Sensor kompas tidak tersedia</string>
     <string name="qibla_no_sensor">Arah kiblat dari Utara: %1$d°. Gunakan kompas lain untuk menghadap arah tersebut.</string>
+    <string name="qibla_accuracy_label">Akurasi kompas: %1$s</string>
+    <string name="acc_high">Tinggi</string>
+    <string name="acc_medium">Sedang</string>
+    <string name="acc_low">Rendah</string>
+    <string name="acc_checking">Memeriksa…</string>
+    <string name="acc_interference">Terganggu medan magnet</string>
+    <string name="qibla_low_accuracy">Akurasi rendah, kalibrasi dulu</string>
+    <string name="qibla_interference">Jauhkan ponsel dari magnet, logam, speaker, atau casing magnetik</string>
+    <string name="calib_title">Kalibrasi kompas diperlukan</string>
+    <string name="calib_desc">Gerakkan ponsel membentuk angka 8 di udara sambil memutar pergelangan tangan. Ulangi beberapa kali sampai akurasi naik. Kalibrasi bisa hilang saat aplikasi ditutup penuh, jadi dicek setiap layar ini dibuka.</string>
+    <string name="calib_status">Akurasi saat ini: %1$s</string>
+    <string name="calib_done">Kalibrasi berhasil</string>
+    <string name="calib_skip">Nanti saja</string>
+    <string name="qibla_locked">Arah kiblat terkunci</string>
 </resources>

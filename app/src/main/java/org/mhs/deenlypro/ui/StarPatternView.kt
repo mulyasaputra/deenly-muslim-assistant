@@ -3,6 +3,8 @@ package org.mhs.deenlypro.ui
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.os.SystemClock
+import android.provider.Settings
 import android.util.AttributeSet
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -20,8 +22,26 @@ class StarPatternView @JvmOverloads constructor(
         color = ContextCompat.getColor(context, R.color.pattern_line)
     }
 
+    /**
+     * When true the rows drift sideways, even rows to the left and odd rows to the right.
+     * Skipped when the system has animations turned off.
+     */
+    var animated: Boolean = false
+        set(v) {
+            field = v
+            invalidate()
+        }
+
+    private val speed = context.dpf(7f) // dp per second
+
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    private fun animationsEnabled(): Boolean = try {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
+    } catch (_: Exception) {
+        true
     }
 
     /** Decorative only: never ask for space, just fill whatever the parent gives. */
@@ -32,9 +52,14 @@ class StarPatternView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val tile = context.dpf(60f)
         val half = context.dpf(16f)
+        val moving = animated && animationsEnabled()
+        val travel = if (moving) (SystemClock.uptimeMillis() / 1000f * speed) % tile else 0f
+        var row = 0
         var y = 0f
         while (y < height + tile) {
-            var x = 0f
+            // Even rows slide left, odd rows slide right; one tile of travel loops seamlessly.
+            val offset = if (row % 2 == 0) -travel else travel
+            var x = offset - tile
             while (x < width + tile) {
                 val cx = x + tile / 2f
                 val cy = y + tile / 2f
@@ -46,6 +71,8 @@ class StarPatternView @JvmOverloads constructor(
                 x += tile
             }
             y += tile
+            row++
         }
+        if (moving) postInvalidateOnAnimation()
     }
 }

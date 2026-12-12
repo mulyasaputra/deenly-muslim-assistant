@@ -66,6 +66,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         setupQiblaFab(view)
+        setupHeroOrnaments(view)
         hero = view.findViewById(R.id.hero)
         locationText = view.findViewById(R.id.location_text)
         gregDate = view.findViewById(R.id.greg_date)
@@ -416,5 +417,43 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 startActivity(Intent(requireContext(), QiblaActivity::class.java))
             }.start()
         }
+    }
+
+    private val ornAnims = ArrayList<android.animation.Animator>()
+
+    private fun loop(a: android.animation.ObjectAnimator, ms: Long, delay: Long = 0L) {
+        a.duration = ms
+        a.startDelay = delay
+        a.repeatMode = android.animation.ValueAnimator.REVERSE
+        a.repeatCount = android.animation.ValueAnimator.INFINITE
+        a.interpolator = android.view.animation.AccelerateDecelerateInterpolator()
+        ornAnims.add(a)
+        a.start()
+    }
+
+    /** Drifting star pattern, twinkling stars and a gently floating crescent behind the hero. */
+    private fun setupHeroOrnaments(root: View) {
+        root.findViewById<StarPatternView>(R.id.hero_pattern).animated = true
+
+        val stars = listOf(R.id.orn_star_1, R.id.orn_star_2, R.id.orn_star_3, R.id.orn_star_4)
+        stars.forEachIndexed { i, id ->
+            val v = root.findViewById<View>(id)
+            v.alpha = 0.25f
+            val ms = 1500L + i * 330L
+            val delay = i * 400L
+            loop(android.animation.ObjectAnimator.ofFloat(v, View.ALPHA, 0.25f, 0.95f), ms, delay)
+            loop(android.animation.ObjectAnimator.ofFloat(v, View.SCALE_X, 0.8f, 1.15f), ms, delay)
+            loop(android.animation.ObjectAnimator.ofFloat(v, View.SCALE_Y, 0.8f, 1.15f), ms, delay)
+        }
+
+        val moon = root.findViewById<View>(R.id.orn_crescent)
+        loop(android.animation.ObjectAnimator.ofFloat(moon, View.TRANSLATION_Y, 0f, requireContext().dpf(6f)), 4200)
+        loop(android.animation.ObjectAnimator.ofFloat(moon, View.ROTATION, -4f, 4f), 6000)
+    }
+
+    override fun onDestroyView() {
+        ornAnims.forEach { it.cancel() }
+        ornAnims.clear()
+        super.onDestroyView()
     }
 }

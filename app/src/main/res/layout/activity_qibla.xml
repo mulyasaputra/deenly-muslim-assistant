@@ -56,6 +56,19 @@
                 android:layout_gravity="center" />
         </FrameLayout>
 
+        <TextView
+            android:id="@+id/qibla_accuracy"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/bg_qibla_chip"
+            android:paddingStart="14dp"
+            android:paddingTop="6dp"
+            android:paddingEnd="14dp"
+            android:paddingBottom="6dp"
+            android:textColor="@color/on_dark"
+            android:textSize="13sp" />
+
         <LinearLayout
             android:id="@+id/info"
             android:layout_width="match_parent"
@@ -153,4 +166,76 @@
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/calib_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#D906201D"
+        android:clickable="true"
+        android:focusable="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/calib_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginStart="28dp"
+            android:layout_marginEnd="28dp"
+            android:background="@drawable/bg_calib_card"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:padding="24dp">
+
+            <org.mhs.deenlypro.ui.CalibrationView
+                android:layout_width="match_parent"
+                android:layout_height="120dp" />
+
+            <TextView
+                android:id="@+id/calib_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:text="@string/calib_title"
+                android:textColor="@color/gold"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/calib_desc"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="@string/calib_desc"
+                android:textColor="@color/on_dark_muted"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/calib_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/bg_qibla_chip"
+                android:paddingStart="14dp"
+                android:paddingTop="6dp"
+                android:paddingEnd="14dp"
+                android:paddingBottom="6dp"
+                android:textColor="@color/on_dark"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/calib_skip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:background="?attr/selectableItemBackground"
+                android:padding="10dp"
+                android:text="@string/calib_skip"
+                android:textColor="@color/on_dark_muted"
+                android:textSize="14sp" />
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

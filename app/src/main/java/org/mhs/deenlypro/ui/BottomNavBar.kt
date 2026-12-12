@@ -8,7 +8,6 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.util.AttributeSet
 import android.view.Gravity
-import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
@@ -19,6 +18,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
 import org.mhs.deenlypro.R
+import org.mhs.deenlypro.util.Haptics
 import kotlin.math.abs
 
 /**
@@ -63,7 +63,7 @@ class BottomNavBar @JvmOverloads constructor(
             v.findViewById<TextView>(R.id.nav_label).setText(item.label)
             v.contentDescription = context.getString(item.label)
             v.setOnClickListener {
-                it.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                Haptics.tap(context)
                 if (i == selectedIndex) shake(i) else select(i, true)
             }
             row.addView(v)
