@@ -66,6 +66,11 @@ class MainActivity : AppCompatActivity() {
         })
 
         askNotificationPermissionOnce()
+
+        // Normal releases get a popup (pre-releases only get a badge in Settings). Wait a moment so the UI settles first.
+        if (savedInstanceState == null) {
+            window.decorView.postDelayed({ UpdateDialog.maybeShow(this) }, 1800)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -77,6 +82,8 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         val app = applicationContext
         Bg.io {
+            // Remove update files that were already installed (or are outdated).
+            org.mhs.deenlypro.data.UpdateInstaller.cleanup(app)
             // Warm the cache (skipped when a recent attempt failed, e.g. while offline), then re-arm alarms.
             val flags = app.getSharedPreferences("deenly_flags", MODE_PRIVATE)
             val now = System.currentTimeMillis()

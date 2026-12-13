@@ -44,6 +44,9 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
             bind(); changed()
         }
+        click(view, R.id.row_update) {
+            startActivity(android.content.Intent(requireContext(), UpdateActivity::class.java))
+        }
         click(view, R.id.row_city) { chooseCity() }
         click(view, R.id.row_method) { chooseMethod() }
         click(view, R.id.row_madhab) { chooseMadhab() }
@@ -95,7 +98,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     override fun onResume() {
         super.onResume()
-        if (view != null) bind()
+        if (view != null) {
+            bind()
+            refreshUpdateBadge()
+        }
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
@@ -268,5 +274,35 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             }
             .setNegativeButton(R.string.set_cancel, null)
             .show()
+    }
+
+    /** Version line plus a badge: gold "Pembaruan baru" for a normal release, outlined "Pre-release" for a test build. */
+    private fun refreshUpdateBadge() {
+        val v = view ?: return
+        val ctx = requireContext().applicationContext
+        v.findViewById<TextView>(R.id.val_update).text =
+            getString(R.string.set_update_version, org.mhs.deenlypro.data.UpdateRepository.currentVersion(ctx))
+        Bg.load({
+            val list = org.mhs.deenlypro.data.UpdateRepository.releases(ctx)
+            org.mhs.deenlypro.data.UpdateRepository.status(ctx, list)
+        }) { status, _ ->
+            if (!isAdded || status == null) return@load
+            val badge = view?.findViewById<TextView>(R.id.badge_update) ?: return@load
+            when {
+                status.stable != null -> {
+                    badge.setText(R.string.badge_update)
+                    badge.setBackgroundResource(R.drawable.bg_badge_gold)
+                    badge.setTextColor(ContextCompat.getColor(requireContext(), R.color.green_900))
+                    badge.visibility = View.VISIBLE
+                }
+                status.pre != null -> {
+                    badge.setText(R.string.badge_pre)
+                    badge.setBackgroundResource(R.drawable.bg_chip_outline)
+                    badge.setTextColor(ContextCompat.getColor(requireContext(), R.color.gold_deep))
+                    badge.visibility = View.VISIBLE
+                }
+                else -> badge.visibility = View.GONE
+            }
+        }
     }
 }

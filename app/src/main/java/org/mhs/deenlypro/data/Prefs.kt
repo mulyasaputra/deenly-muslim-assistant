@@ -105,6 +105,23 @@ class Prefs(context: Context) {
         get() = sp.getInt("arabic_size", 1)
         set(v) = sp.edit().putInt("arabic_size", v).apply()
 
+    // --- App updates: "ignore for a week" applies to one release tag.
+    var updateSnoozeUntil: Long
+        get() = sp.getLong("update_snooze_until", 0L)
+        set(v) = sp.edit().putLong("update_snooze_until", v).apply()
+
+    var updateSnoozeTag: String?
+        get() = sp.getString("update_snooze_tag", null)
+        set(v) = sp.edit().putString("update_snooze_tag", v).apply()
+
+    fun isUpdateSnoozed(tag: String): Boolean =
+        tag == updateSnoozeTag && System.currentTimeMillis() < updateSnoozeUntil
+
+    fun snoozeUpdate(tag: String) {
+        updateSnoozeTag = tag
+        updateSnoozeUntil = System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000
+    }
+
     /** Show the "Sholat Jumat" row in the tracker on Fridays. */
     var showJumat: Boolean
         get() = sp.getBoolean("show_jumat", true)
