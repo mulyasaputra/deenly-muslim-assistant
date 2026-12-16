@@ -105,9 +105,7 @@ object UpdateInstaller {
         }
     }
 
-    /** The asset that best matches this phone's CPU, falling back to a universal build, then the first one. */
-    fun recommended(assets: List<ApkAsset>): ApkAsset? {
-        if (assets.isEmpty()) return null
+    private fun matchesDeviceAbi(name: String): Boolean {
         val tokens = mapOf(
             "arm64-v8a" to listOf("arm64-v8a", "arm64", "v8a"),
             "armeabi-v7a" to listOf("armeabi-v7a", "armeabi", "v7a", "arm32"),
@@ -116,8 +114,22 @@ object UpdateInstaller {
         )
         for (abi in Build.SUPPORTED_ABIS) {
             val keys = tokens[abi] ?: listOf(abi)
-            assets.firstOrNull { a -> keys.any { a.name.contains(it, ignoreCase = true) } }?.let { return it }
+            if (keys.any { name.contains(it) }) return true
         }
-        return assets.firstOrNull { it.name.contains("universal", ignoreCase = true) } ?: assets.first()
+        return false
     }
+
+    /** Higher is better: a "release" build first, then a "universal" one, then one made for this phone's CPU. */
+    fun rank(asset: ApkAsset): Int {
+        val n = asset.name.lowercase()
+        var score = 0
+        if ("release" in n) score += 100
+        if ("debug" in n) score -= 100
+        if ("universal" in n) score += 20 else if (matchesDeviceAbi(n)) score += 10
+        return score
+    }
+
+    fun sorted(assets: List<ApkAsset>): List<ApkAsset> = assets.sortedByDescending { rank(it) }
+
+    fun recommended(assets: List<ApkAsset>): ApkAsset? = sorted(assets).firstOrNull()
 }

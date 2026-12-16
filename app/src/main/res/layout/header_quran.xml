@@ -95,6 +95,19 @@
                 android:textColor="@color/segment_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/seg_search_ayah"
+                style="@style/Deenly.Caption"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_segment_item"
+                android:gravity="center"
+                android:text="@string/quran_tab_search_ayah"
+                android:textColor="@color/segment_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout

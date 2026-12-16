@@ -82,6 +82,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             bind()
         }
         click(view, R.id.row_translit_style) { chooseTranslitStyle() }
+        click(view, R.id.row_sunnah) {
+            prefs.showSunnah = !prefs.showSunnah
+            bind()
+        }
         click(view, R.id.row_jumat) {
             prefs.showJumat = !prefs.showJumat
             bind()
@@ -147,6 +151,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         v.findViewById<TextView>(R.id.val_size).text = sizeLabels()[prefs.arabicSize.coerceIn(0, 2)]
         v.findViewById<TextView>(R.id.val_timefmt).text = timeFormatLabels()[prefs.timeFormat.coerceIn(0, 2)]
         v.findViewById<SwitchCompat>(R.id.sw_translit).isChecked = prefs.showTranslit
+        v.findViewById<SwitchCompat>(R.id.sw_sunnah).isChecked = prefs.showSunnah
         v.findViewById<SwitchCompat>(R.id.sw_jumat).isChecked = prefs.showJumat
         v.findViewById<TextView>(R.id.val_translit_style).text = translitStyleLabels()[prefs.translitStyle.coerceIn(0, 2)]
     }

@@ -10,18 +10,20 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import org.mhs.deenlypro.R
 import org.mhs.deenlypro.data.Prefs
+import org.mhs.deenlypro.data.QuranRepository
 import org.mhs.deenlypro.data.SurahData
 
 class QuranFragment : Fragment(R.layout.fragment_quran) {
 
     private val adapter = RowAdapter()
-    private var mode = 0 // 0 = surah, 1 = juz, 2 = bookmarks
+    private var mode = 0 // 0 = surah, 1 = juz, 2 = bookmarks, 3 = search_ayah
     private var query = ""
 
     private lateinit var header: View
     private lateinit var segSurah: TextView
     private lateinit var segJuz: TextView
     private lateinit var segBookmarks: TextView
+    private lateinit var segSearchAyah: TextView
     private lateinit var emptyText: TextView
     private lateinit var search: EditText
 
@@ -31,6 +33,7 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
         segSurah = header.findViewById(R.id.seg_surah)
         segJuz = header.findViewById(R.id.seg_juz)
         segBookmarks = header.findViewById(R.id.seg_bookmarks)
+        segSearchAyah = header.findViewById(R.id.seg_search_ayah)
         emptyText = header.findViewById(R.id.empty_text)
         search = header.findViewById(R.id.search)
 
@@ -41,6 +44,7 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
         segSurah.setOnClickListener { setMode(0) }
         segJuz.setOnClickListener { setMode(1) }
         segBookmarks.setOnClickListener { setMode(2) }
+        segSearchAyah.setOnClickListener { setMode(3) }
         search.doAfterTextChanged {
             query = it?.toString()?.trim().orEmpty()
             rebuild()
@@ -70,7 +74,7 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
 
     private fun refreshDynamic() {
         bindLastRead()
-        if (mode == 2) rebuild()
+        if (mode == 2 || mode == 3) rebuild()
     }
 
     private fun setMode(m: Int) {
@@ -78,6 +82,8 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
         segSurah.isSelected = m == 0
         segJuz.isSelected = m == 1
         segBookmarks.isSelected = m == 2
+        segSearchAyah.isSelected = m == 3
+        search.hint = getString(if (m == 3) R.string.quran_search_ayah_hint else R.string.quran_search_hint)
         search.visibility = View.VISIBLE
         bindLastRead()
         rebuild()
@@ -139,7 +145,7 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
                 }
                 setEmpty(if (rows.isEmpty()) getString(R.string.quran_no_results) else null)
             }
-            else -> {
+            2 -> {
                 for ((s, a) in Prefs(ctx).bookmarks()) {
                     val meta = SurahData.byNumber(s)
                     if (query.isNotEmpty() && !meta.latin.lowercase().contains(query.lowercase())) continue
@@ -151,6 +157,25 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
                     )
                 }
                 setEmpty(if (rows.isEmpty()) getString(R.string.quran_no_bookmarks) else null)
+            }
+            else -> {
+                val results = QuranRepository.searchTranslation(ctx, query)
+                for (res in results) {
+                    rows.add(
+                        RowItem(
+                            "${res.surahNumber}:${res.ayahNumber}",
+                            "QS. ${res.surahLatin} : Ayat ${res.ayahNumber}",
+                            res.translation,
+                            res.arabic
+                        ) { open(res.surahNumber, res.ayahNumber) }
+                    )
+                }
+                setEmpty(
+                    if (rows.isEmpty()) {
+                        if (query.isBlank()) "Ketik kata kunci untuk mencari ayat (misal: sabar, rezeki, surga)."
+                        else getString(R.string.quran_no_search_ayah_results)
+                    } else null
+                )
             }
         }
         adapter.submit(rows)

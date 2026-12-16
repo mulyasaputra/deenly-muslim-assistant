@@ -23,6 +23,7 @@ secrets.properties
 *.apk
 *.aab
 /app/release/
+/app/debug/
 
 # Native build outputs
 .externalNativeBuild/

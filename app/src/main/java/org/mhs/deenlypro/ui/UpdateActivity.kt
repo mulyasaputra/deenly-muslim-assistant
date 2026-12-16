@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.method.LinkMovementMethod
 import android.view.View
 import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
@@ -25,6 +26,7 @@ import org.mhs.deenlypro.data.UpdateInstaller
 import org.mhs.deenlypro.data.UpdateRepository
 import org.mhs.deenlypro.util.Bg
 import org.mhs.deenlypro.util.Haptics
+import org.mhs.deenlypro.util.Markdown
 import java.io.File
 import java.util.concurrent.CancellationException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -194,7 +196,9 @@ class UpdateActivity : AppCompatActivity() {
             titleView.text = getString(R.string.update_about_version, UpdateRepository.currentVersion(this))
         }
         if (shown != null && shown.notes.isNotBlank()) {
-            notesView.text = shown.notes
+            notesView.text = Markdown.render(this, shown.notes, notesView.textSize)
+            notesView.movementMethod = LinkMovementMethod.getInstance()
+            notesView.setLinkTextColor(ContextCompat.getColor(this, R.color.accent))
             notesView.alpha = 1f
         } else {
             notesView.text = getString(R.string.update_no_desc)
@@ -320,7 +324,7 @@ class UpdateActivity : AppCompatActivity() {
 
     private fun chooseApk() {
         val release = target ?: return
-        val apks = release.apks
+        val apks = UpdateInstaller.sorted(release.apks)
         if (apks.size < 2) return
         val recommended = UpdateInstaller.recommended(apks)
         val labels = apks.map { a ->

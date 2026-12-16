@@ -3,7 +3,9 @@ package org.mhs.deenlypro.ui
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import org.mhs.deenlypro.R
 import org.mhs.deenlypro.data.Ayah
@@ -13,14 +15,23 @@ import org.mhs.deenlypro.util.TranslitUtil
 class AyahAdapter(
     private val surah: Int,
     private val prefs: Prefs,
-    private val onToggleBookmark: (Int, Boolean) -> Unit
+    private val onToggleBookmark: (Int, Boolean) -> Unit,
+    private val onPlayAudio: ((Int) -> Unit)? = null
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
     private var ayahs: List<Ayah> = emptyList()
     private val hasBismillah = surah != 1 && surah != 9
+    private var playingAyah = 0
+    private var isPlayingAudio = false
 
     fun submit(list: List<Ayah>) {
         ayahs = list
+        notifyDataSetChanged()
+    }
+
+    fun updateAudioState(ayah: Int, playing: Boolean) {
+        playingAyah = ayah
+        isPlayingAudio = playing
         notifyDataSetChanged()
     }
 
@@ -47,6 +58,7 @@ class AyahAdapter(
         val translit: TextView = v.findViewById(R.id.ayah_translit)
         val translation: TextView = v.findViewById(R.id.ayah_translation)
         val mark: View = v.findViewById(R.id.ayah_mark)
+        val audioBtn: ImageView = v.findViewById(R.id.ayah_audio)
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
@@ -59,6 +71,8 @@ class AyahAdapter(
         if (holder !is AyahVH) return
         val number = ayahAt(position) ?: return
         val ayah = ayahs.first { it.number == number }
+        val ctx = holder.itemView.context
+
         holder.number.text = ayah.number.toString()
         val sizes = intArrayOf(24, 28, 32)
         holder.arabic.textSize = sizes[prefs.arabicSize.coerceIn(0, 2)].toFloat()
@@ -67,6 +81,19 @@ class AyahAdapter(
         holder.translit.text = TranslitUtil.format(ayah.translit, prefs.translitStyle)
         holder.translation.text = ayah.translation
         holder.mark.visibility = if (prefs.isBookmarked(surah, number)) View.VISIBLE else View.GONE
+
+        val isCurrentPlaying = playingAyah == number && isPlayingAudio
+        holder.audioBtn.setImageResource(if (isCurrentPlaying) R.drawable.ic_pause else R.drawable.ic_play)
+        holder.audioBtn.setOnClickListener {
+            onPlayAudio?.invoke(number)
+        }
+
+        if (isCurrentPlaying) {
+            holder.itemView.setBackgroundColor(ContextCompat.getColor(ctx, R.color.banner_bg))
+        } else {
+            holder.itemView.background = null
+        }
+
         holder.itemView.setOnLongClickListener {
             val now = prefs.toggleBookmark(surah, number)
             holder.mark.visibility = if (now) View.VISIBLE else View.GONE

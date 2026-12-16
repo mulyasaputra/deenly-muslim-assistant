@@ -60,6 +60,9 @@
     <string name="quran_tab_surah">Surat</string>
     <string name="quran_tab_juz">Juz</string>
     <string name="quran_tab_bookmarks">Penanda</string>
+    <string name="quran_tab_search_ayah">Cari Ayat</string>
+    <string name="quran_search_ayah_hint">Cari kata kunci terjemahan (mis: sabar, rezeki)</string>
+    <string name="quran_no_search_ayah_results">Tidak ada ayat yang cocok dengan kata kunci.</string>
     <string name="quran_last_read">Terakhir dibaca</string>
     <string name="quran_resume">Lanjutkan</string>
     <string name="quran_start">Mulai</string>
@@ -142,6 +145,7 @@
     <string name="track_taubat">Taubat</string>
     <string name="track_note_taubat">2 rakaat setelah bertaubat dari dosa</string>
     <string name="set_group_tracker">Pelacak Sholat</string>
+    <string name="set_sunnah">Tampilkan Sholat Sunnah</string>
     <string name="set_jumat">Tampilkan Sholat Jumat</string>
     <string name="tracker_week">Minggu ini</string>
     <string name="tracker_month">Bulan ini</string>

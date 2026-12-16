@@ -69,7 +69,7 @@ object UpdateDialog {
         if (release.notes.isBlank()) {
             v.findViewById<View>(R.id.dlg_notes_box).visibility = View.GONE
         } else {
-            notes.text = release.notes
+            notes.text = org.mhs.deenlypro.util.Markdown.render(activity, release.notes, notes.textSize)
         }
 
         val snooze = v.findViewById<CheckBox>(R.id.dlg_snooze)

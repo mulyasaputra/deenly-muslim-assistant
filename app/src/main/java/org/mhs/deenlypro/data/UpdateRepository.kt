@@ -92,7 +92,7 @@ object UpdateRepository {
                 ReleaseInfo(
                     tag = tag,
                     title = o.optString("name").ifBlank { tag },
-                    notes = cleanNotes(o.optString("body")),
+                    notes = o.optString("body").replace("\r", "").trim(),
                     prerelease = o.optBoolean("prerelease"),
                     htmlUrl = o.optString("html_url").ifBlank { "$REPO_URL/releases" },
                     publishedAt = o.optString("published_at"),
@@ -180,20 +180,5 @@ object UpdateRepository {
         if (bytes <= 0) return ""
         val mb = bytes / (1024.0 * 1024.0)
         return String.format(Locale("id", "ID"), "%.1f MB", mb)
-    }
-
-    /** Turns GitHub markdown into plain readable text. */
-    fun cleanNotes(md: String): String {
-        if (md.isBlank()) return ""
-        val lines = md.replace("\r", "").lines().map { raw ->
-            var l = raw.trim()
-            l = l.replace(Regex("^#{1,6}\\s*"), "")
-            l = l.replace(Regex("^[-*+]\\s+"), "• ")
-            l = l.replace(Regex("!\\[[^\\]]*]\\([^)]*\\)"), "")
-            l = l.replace(Regex("\\[([^\\]]+)]\\([^)]*\\)"), "$1")
-            l = l.replace("**", "").replace("__", "").replace("`", "")
-            l
-        }
-        return lines.joinToString("\n").replace(Regex("\n{3,}"), "\n\n").trim()
     }
 }

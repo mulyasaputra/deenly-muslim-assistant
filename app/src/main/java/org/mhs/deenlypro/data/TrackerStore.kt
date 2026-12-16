@@ -28,6 +28,7 @@ class TrackerStore(context: Context) {
     /** Items shown for [date] in the wajib (true) or sunnah (false) card. Jumat only appears on Fridays. */
     fun items(date: String, wajib: Boolean): List<TrackItem> {
         val friday = isFriday(date)
+        if (!wajib && !prefs.showSunnah) return emptyList()
         return TrackItem.values().filter { it.wajib == wajib && (!it.fridayOnly || (friday && prefs.showJumat)) }
     }
 

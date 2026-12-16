@@ -6,6 +6,14 @@ import org.json.JSONObject
 import org.mhs.deenlypro.util.Http
 import org.mhs.deenlypro.util.JsonUtil
 
+data class AyahSearchResult(
+    val surahNumber: Int,
+    val ayahNumber: Int,
+    val surahLatin: String,
+    val arabic: String,
+    val translation: String
+)
+
 /** Surah text from UmmahAPI (Arabic + transliteration + Indonesian translation), cached on disk. */
 object QuranRepository {
 
@@ -37,6 +45,33 @@ object QuranRepository {
     }
 
     fun isCached(ctx: Context, number: Int): Boolean = FileCache.read(ctx, cacheName(number)) != null
+
+    fun searchTranslation(ctx: Context, query: String): List<AyahSearchResult> {
+        val q = query.trim().lowercase()
+        if (q.length < 2) return emptyList()
+        val results = ArrayList<AyahSearchResult>()
+        for (meta in SurahData.all) {
+            val cachedText = FileCache.read(ctx, cacheName(meta.number)) ?: continue
+            try {
+                val ayahs = fromCache(JSONArray(cachedText))
+                for (a in ayahs) {
+                    if (a.translation.lowercase().contains(q) || a.translit.lowercase().contains(q)) {
+                        results.add(
+                            AyahSearchResult(
+                                surahNumber = meta.number,
+                                ayahNumber = a.number,
+                                surahLatin = meta.latin,
+                                arabic = a.arabic,
+                                translation = a.translation
+                            )
+                        )
+                    }
+                }
+            } catch (_: Exception) {
+            }
+        }
+        return results
+    }
 
     private fun pickTranslation(v: JSONObject): String {
         val t = v.optJSONObject("translations")

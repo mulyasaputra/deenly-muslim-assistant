@@ -16,6 +16,7 @@ import org.mhs.deenlypro.data.DayTimes
 import org.mhs.deenlypro.data.LocationHelper
 import org.mhs.deenlypro.data.Prayer
 import org.mhs.deenlypro.data.PrayerRepository
+import org.mhs.deenlypro.data.Prefs
 import org.mhs.deenlypro.data.TrackItem
 import org.mhs.deenlypro.data.TrackerStore
 import org.mhs.deenlypro.util.Bg
@@ -210,13 +211,23 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
         }
 
         // Two separate lists, one combined progress above
+        val prefs = Prefs(requireContext())
         val times = dayTimes?.takeIf { it.date == date }
         fillList(listWajib, date, true, times)
-        fillList(listSunnah, date, false, times)
         v.findViewById<TextView>(R.id.sec_wajib_count).text =
             getString(R.string.tracker_section_count, store.doneCount(date, true), store.totalCount(date, true))
-        v.findViewById<TextView>(R.id.sec_sunnah_count).text =
-            getString(R.string.tracker_section_count, store.doneCount(date, false), store.totalCount(date, false))
+
+        val secSunnahHeader = v.findViewById<View>(R.id.sec_sunnah_header)
+        if (prefs.showSunnah) {
+            secSunnahHeader.visibility = View.VISIBLE
+            listSunnah.visibility = View.VISIBLE
+            fillList(listSunnah, date, false, times)
+            v.findViewById<TextView>(R.id.sec_sunnah_count).text =
+                getString(R.string.tracker_section_count, store.doneCount(date, false), store.totalCount(date, false))
+        } else {
+            secSunnahHeader.visibility = View.GONE
+            listSunnah.visibility = View.GONE
+        }
 
         // Stats
         v.findViewById<TextView>(R.id.stat_week).text = getString(R.string.tracker_percent, store.percentLast(7))

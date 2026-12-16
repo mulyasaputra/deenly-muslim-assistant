@@ -89,13 +89,13 @@ class MainActivity : AppCompatActivity() {
             val now = System.currentTimeMillis()
             if (now - flags.getLong("prefetch_failed_at", 0L) > 10 * 60_000L) {
                 val place = org.mhs.deenlypro.data.LocationHelper.resolve(app)
-                val missing = (0 until 7).any {
+                val missing = (0 until 30).any {
                     org.mhs.deenlypro.data.PrayerRepository.cachedDay(
                         app, place, org.mhs.deenlypro.util.TimeUtil.dateString(it)
                     ) == null
                 }
                 if (missing) {
-                    org.mhs.deenlypro.data.PrayerRepository.prefetch(app, place, 7)
+                    org.mhs.deenlypro.data.PrayerRepository.prefetch(app, place, 30)
                     val stillMissing = (0 until 7).any {
                         org.mhs.deenlypro.data.PrayerRepository.cachedDay(
                             app, place, org.mhs.deenlypro.util.TimeUtil.dateString(it)

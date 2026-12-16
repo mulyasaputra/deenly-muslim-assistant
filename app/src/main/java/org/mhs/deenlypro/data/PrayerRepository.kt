@@ -45,7 +45,11 @@ object PrayerRepository {
         val hm: Map<Prayer, String> = try {
             fetchUmmah(place, date, prefs.method, prefs.hanafi)
         } catch (_: Exception) {
-            fetchAladhan(ctx, place, date, prefs.method, prefs.hanafi)
+            try {
+                fetchAladhan(ctx, place, date, prefs.method, prefs.hanafi)
+            } catch (_: Exception) {
+                OfflinePrayerCalculator.calculate(place, date, prefs.method, prefs.hanafi)
+            }
         }
         val day = DayTimes(date, signature(ctx, place), hm)
         store(ctx, day)
@@ -107,10 +111,10 @@ object PrayerRepository {
 
     /**
      * Blocking. Downloads any missing day among the next [days] days (sequentially, stopping at the
-     * first failure) so the app and its reminders keep working offline for about a week.
+     * first failure) so the app and its reminders keep working offline for up to a month.
      * @return how many days were fetched from the network.
      */
-    fun prefetch(ctx: Context, place: Place, days: Int = 7): Int {
+    fun prefetch(ctx: Context, place: Place, days: Int = 30): Int {
         var fetched = 0
         for (offset in 0 until days) {
             val date = TimeUtil.dateString(offset)

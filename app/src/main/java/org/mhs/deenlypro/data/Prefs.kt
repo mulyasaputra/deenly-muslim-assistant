@@ -122,9 +122,14 @@ class Prefs(context: Context) {
         updateSnoozeUntil = System.currentTimeMillis() + 7L * 24 * 60 * 60 * 1000
     }
 
-    /** Show the "Sholat Jumat" row in the tracker on Fridays. */
+    /** Show Sunnah prayers section in the tracker. Default = true */
+    var showSunnah: Boolean
+        get() = sp.getBoolean("show_sunnah", true)
+        set(v) = sp.edit().putBoolean("show_sunnah", v).apply()
+
+    /** Show the "Sholat Jumat" row in the tracker on Fridays. Default = false */
     var showJumat: Boolean
-        get() = sp.getBoolean("show_jumat", true)
+        get() = sp.getBoolean("show_jumat", false)
         set(v) = sp.edit().putBoolean("show_jumat", v).apply()
 
     var showTranslit: Boolean

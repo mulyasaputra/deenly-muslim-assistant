@@ -46,6 +46,14 @@
                 android:layout_height="wrap_content" />
         </LinearLayout>
 
+        <ImageButton
+            android:id="@+id/btn_play_surah"
+            style="@style/Deenly.IconButton"
+            android:layout_marginEnd="8dp"
+            android:contentDescription="Putar Murottal Surat"
+            android:src="@drawable/ic_play"
+            app:tint="@color/accent" />
+
         <TextView
             android:id="@+id/reader_arabic"
             android:layout_width="wrap_content"
@@ -64,7 +72,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
-            android:paddingBottom="32dp" />
+            android:paddingBottom="84dp" />
 
         <ProgressBar
             android:id="@+id/reader_progress"
@@ -104,6 +112,78 @@
                 android:textColor="@color/accent"
                 android:textSize="14sp"
                 android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Floating Murottal Audio Control Bar -->
+        <LinearLayout
+            android:id="@+id/reader_audio_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="16dp"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_card"
+            android:elevation="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/btn_audio_prev"
+                style="@style/Deenly.IconButton"
+                android:contentDescription="Ayat Sebelumnya"
+                android:src="@drawable/ic_left"
+                app:tint="@color/accent" />
+
+            <ImageButton
+                android:id="@+id/btn_audio_toggle"
+                style="@style/Deenly.IconButton"
+                android:contentDescription="Play Pause Murottal"
+                android:src="@drawable/ic_play"
+                app:tint="@color/accent" />
+
+            <ImageButton
+                android:id="@+id/btn_audio_next"
+                style="@style/Deenly.IconButton"
+                android:contentDescription="Ayat Berikutnya"
+                android:src="@drawable/ic_right"
+                app:tint="@color/accent" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/audio_status_title"
+                    style="@style/Deenly.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Murottal Syekh Mishary Alafasy"
+                    android:textColor="@color/ink"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/audio_status_sub"
+                    style="@style/Deenly.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/accent" />
+            </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/btn_audio_close"
+                style="@style/Deenly.IconButton"
+                android:contentDescription="Tutup Audio"
+                android:src="@drawable/ic_close"
+                app:tint="@color/muted" />
         </LinearLayout>
     </FrameLayout>
 </LinearLayout>

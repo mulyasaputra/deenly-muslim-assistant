@@ -6,6 +6,7 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -19,6 +20,7 @@ import org.mhs.deenlypro.data.Prefs
 import org.mhs.deenlypro.data.QuranRepository
 import org.mhs.deenlypro.data.SurahData
 import org.mhs.deenlypro.util.Bg
+import org.mhs.deenlypro.util.QuranAudioPlayer
 
 class ReaderActivity : AppCompatActivity() {
 
@@ -32,6 +34,14 @@ class ReaderActivity : AppCompatActivity() {
     private lateinit var list: RecyclerView
     private lateinit var progress: View
     private lateinit var errorBox: View
+
+    private lateinit var btnPlaySurah: ImageButton
+    private lateinit var audioBar: View
+    private lateinit var btnAudioPrev: ImageButton
+    private lateinit var btnAudioToggle: ImageButton
+    private lateinit var btnAudioNext: ImageButton
+    private lateinit var btnAudioClose: ImageButton
+    private lateinit var audioStatusSub: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,18 +77,33 @@ class ReaderActivity : AppCompatActivity() {
             meta.ayahCount
         )
 
+        btnPlaySurah = findViewById(R.id.btn_play_surah)
+        audioBar = findViewById(R.id.reader_audio_bar)
+        btnAudioPrev = findViewById(R.id.btn_audio_prev)
+        btnAudioToggle = findViewById(R.id.btn_audio_toggle)
+        btnAudioNext = findViewById(R.id.btn_audio_next)
+        btnAudioClose = findViewById(R.id.btn_audio_close)
+        audioStatusSub = findViewById(R.id.audio_status_sub)
+
         list = findViewById(R.id.reader_list)
         progress = findViewById(R.id.reader_progress)
         errorBox = findViewById(R.id.reader_error_box)
         layoutManager = LinearLayoutManager(this)
         list.layoutManager = layoutManager
-        adapter = AyahAdapter(surah, prefs) { ayah, added ->
-            Toast.makeText(
-                this,
-                getString(if (added) R.string.reader_bookmark_added else R.string.reader_bookmark_removed, ayah),
-                Toast.LENGTH_SHORT
-            ).show()
-        }
+        adapter = AyahAdapter(
+            surah = surah,
+            prefs = prefs,
+            onToggleBookmark = { ayah, added ->
+                Toast.makeText(
+                    this,
+                    getString(if (added) R.string.reader_bookmark_added else R.string.reader_bookmark_removed, ayah),
+                    Toast.LENGTH_SHORT
+                ).show()
+            },
+            onPlayAudio = { ayah ->
+                playOrToggleAudio(ayah)
+            }
+        )
         list.adapter = adapter
 
         val basePad = list.paddingBottom
@@ -88,14 +113,74 @@ class ReaderActivity : AppCompatActivity() {
             insets
         }
 
+        btnPlaySurah.setOnClickListener { playOrToggleAudio(1) }
+        btnAudioToggle.setOnClickListener { QuranAudioPlayer.togglePlayPause(this) }
+        btnAudioPrev.setOnClickListener { QuranAudioPlayer.prevAyah(this) }
+        btnAudioNext.setOnClickListener { QuranAudioPlayer.nextAyah(this) }
+        btnAudioClose.setOnClickListener {
+            QuranAudioPlayer.stop()
+            audioBar.visibility = View.GONE
+        }
+
+        setupAudioListeners(meta.ayahCount)
+
         findViewById<View>(R.id.reader_retry).setOnClickListener { load() }
         load()
+    }
+
+    private fun setupAudioListeners(totalAyahs: Int) {
+        QuranAudioPlayer.onAyahChange = { s, a ->
+            if (!isFinishing && !isDestroyed && s == surah) {
+                adapter.updateAudioState(a, true)
+                val pos = adapter.positionOf(a)
+                if (pos >= 0) layoutManager.scrollToPositionWithOffset(pos, 80)
+                updateAudioBarUI(a, true, totalAyahs)
+            }
+        }
+
+        QuranAudioPlayer.onStateChange = { playing ->
+            if (!isFinishing && !isDestroyed && QuranAudioPlayer.playingSurah() == surah) {
+                val a = QuranAudioPlayer.playingAyah()
+                adapter.updateAudioState(a, playing)
+                updateAudioBarUI(a, playing, totalAyahs)
+            }
+        }
+
+        QuranAudioPlayer.onError = { msg ->
+            if (!isFinishing && !isDestroyed) {
+                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                updateAudioBarUI(0, false, totalAyahs)
+            }
+        }
+    }
+
+    private fun playOrToggleAudio(startAyah: Int) {
+        val meta = SurahData.byNumber(surah)
+        if (QuranAudioPlayer.playingSurah() == surah && QuranAudioPlayer.playingAyah() == startAyah) {
+            QuranAudioPlayer.togglePlayPause(this)
+        } else {
+            QuranAudioPlayer.playSurah(this, surah, startAyah, meta.ayahCount)
+        }
+    }
+
+    private fun updateAudioBarUI(ayah: Int, playing: Boolean, totalAyahs: Int) {
+        val meta = SurahData.byNumber(surah)
+        if (ayah > 0) {
+            audioBar.visibility = View.VISIBLE
+            audioStatusSub.text = "QS. ${meta.latin} · Ayat $ayah dari $totalAyahs"
+            btnAudioToggle.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+            btnPlaySurah.setImageResource(if (playing) R.drawable.ic_pause else R.drawable.ic_play)
+        } else {
+            audioBar.visibility = View.GONE
+            btnPlaySurah.setImageResource(R.drawable.ic_play)
+        }
     }
 
     private fun load() {
         progress.visibility = View.VISIBLE
         errorBox.visibility = View.GONE
         val app = applicationContext
+        val meta = SurahData.byNumber(surah)
         Bg.load({ QuranRepository.getSurah(app, surah) }) { res, err ->
             if (isFinishing || isDestroyed) return@load
             progress.visibility = View.GONE
@@ -106,6 +191,13 @@ class ReaderActivity : AppCompatActivity() {
             adapter.submit(res)
             loaded = true
             list.post { layoutManager.scrollToPositionWithOffset(adapter.positionOf(targetAyah), 0) }
+
+            // Restore audio UI state if playing this surah
+            if (QuranAudioPlayer.playingSurah() == surah && QuranAudioPlayer.isPlaying()) {
+                val a = QuranAudioPlayer.playingAyah()
+                adapter.updateAudioState(a, true)
+                updateAudioBarUI(a, true, meta.ayahCount)
+            }
         }
     }
 
@@ -113,6 +205,13 @@ class ReaderActivity : AppCompatActivity() {
     override fun finish() {
         super.finish()
         if (Build.VERSION.SDK_INT < 34) overridePendingTransition(R.anim.slide_in_left, R.anim.slide_out_right)
+    }
+
+    override fun onDestroy() {
+        if (QuranAudioPlayer.playingSurah() == surah) {
+            QuranAudioPlayer.stop()
+        }
+        super.onDestroy()
     }
 
     override fun onPause() {
