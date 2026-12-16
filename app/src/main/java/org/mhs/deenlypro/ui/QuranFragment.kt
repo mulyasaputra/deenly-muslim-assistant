@@ -3,6 +3,7 @@ package org.mhs.deenlypro.ui
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.TextView
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -26,6 +27,7 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
     private lateinit var segSearchAyah: TextView
     private lateinit var emptyText: TextView
     private lateinit var search: EditText
+    private lateinit var clearSearch: ImageButton
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         header = view.findViewById(R.id.header)
@@ -36,6 +38,8 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
         segSearchAyah = header.findViewById(R.id.seg_search_ayah)
         emptyText = header.findViewById(R.id.empty_text)
         search = header.findViewById(R.id.search)
+        clearSearch = header.findViewById(R.id.clear_search)
+        clearSearch.visibility = if (search.text.isNullOrEmpty()) View.GONE else View.VISIBLE
 
         val list = view.findViewById<RecyclerView>(R.id.list)
         list.layoutManager = LinearLayoutManager(requireContext())
@@ -47,8 +51,10 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
         segSearchAyah.setOnClickListener { setMode(3) }
         search.doAfterTextChanged {
             query = it?.toString()?.trim().orEmpty()
+            clearSearch.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
             rebuild()
         }
+        clearSearch.setOnClickListener { search.text?.clear() }
 
         val open = View.OnClickListener {
             val prefs = Prefs(requireContext())
@@ -166,7 +172,8 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
                             "${res.surahNumber}:${res.ayahNumber}",
                             "QS. ${res.surahLatin} : Ayat ${res.ayahNumber}",
                             res.translation,
-                            res.arabic
+                            res.arabic,
+                            isAyahSearch = true
                         ) { open(res.surahNumber, res.ayahNumber) }
                     )
                 }
@@ -179,6 +186,7 @@ class QuranFragment : Fragment(R.layout.fragment_quran) {
             }
         }
         adapter.submit(rows)
+        view?.findViewById<RecyclerView>(R.id.list)?.scrollToPosition(0)
     }
 
     private fun setEmpty(text: String?) {

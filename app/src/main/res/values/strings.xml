@@ -57,6 +57,7 @@
     <!-- Quran -->
     <string name="quran_title">Al-Qur\'an</string>
     <string name="quran_search_hint">Cari surat</string>
+    <string name="search_clear">Hapus teks pencarian</string>
     <string name="quran_tab_surah">Surat</string>
     <string name="quran_tab_juz">Juz</string>
     <string name="quran_tab_bookmarks">Penanda</string>

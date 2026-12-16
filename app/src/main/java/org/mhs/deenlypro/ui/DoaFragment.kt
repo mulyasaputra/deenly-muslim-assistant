@@ -5,6 +5,7 @@ import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
+import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
@@ -54,10 +55,15 @@ class DoaFragment : Fragment(R.layout.fragment_doa) {
         list.adapter = adapter
 
         buildChips(header.findViewById(R.id.chips))
-        header.findViewById<EditText>(R.id.search).doAfterTextChanged {
+        val search = header.findViewById<EditText>(R.id.search)
+        val clearSearch = header.findViewById<ImageButton>(R.id.clear_search)
+        clearSearch.visibility = if (search.text.isNullOrEmpty()) View.GONE else View.VISIBLE
+        search.doAfterTextChanged {
             query = it?.toString()?.trim().orEmpty()
+            clearSearch.visibility = if (it.isNullOrEmpty()) View.GONE else View.VISIBLE
             applyFilter()
         }
+        clearSearch.setOnClickListener { search.text?.clear() }
         setupTasbih(header)
 
         pendingCategory?.let { category = it; pendingCategory = null }
