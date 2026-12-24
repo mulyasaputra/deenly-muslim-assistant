@@ -27,7 +27,7 @@ import java.util.Locale
 
 class TrackerFragment : Fragment(R.layout.fragment_tracker) {
 
-    /** 0 = today, negative = days in the past (-6 .. 0). */
+    /** 0 = today, negative = days in the past (the week strip covers -6 .. 0, the calendar reaches further back). */
     private var offset = 0
     private var dayTimes: DayTimes? = null
     private lateinit var store: TrackerStore
@@ -65,6 +65,15 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
             weekBox.addView(cell)
             dayViews.add(cell)
         }
+        view.findViewById<View>(R.id.btn_calendar).setOnClickListener {
+            TrackerCalendarSheet.newInstance(TimeUtil.dateString(offset)).show(parentFragmentManager, "tracker_cal")
+        }
+        parentFragmentManager.setFragmentResultListener(TrackerCalendarSheet.RESULT_KEY, viewLifecycleOwner) { _, b ->
+            val picked = b.getString(TrackerCalendarSheet.RESULT_DATE) ?: return@setFragmentResultListener
+            // The calendar can reach any past day, not only the week strip's range.
+            offset = minOf(0, TimeUtil.daysBetween(System.currentTimeMillis(), TimeUtil.toMillis(picked, "12:00")))
+            loadTimes()
+        }
         render()
         loadTimes()
     }
@@ -96,19 +105,34 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
         }
     }
 
-    private fun onItemClicked(item: TrackItem, row: View) {
-        val date = TimeUtil.dateString(offset)
+    /** True (after showing a hint) when today's prayer has not begun yet and so cannot be ticked. */
+    private fun blockedUntilTime(item: TrackItem, date: String): Boolean {
         val times = dayTimes?.takeIf { it.date == date }
         val prayer = item.prayer
         if (item.wajib && prayer != null && !store.isDone(date, item) && offset == 0 && times != null &&
             System.currentTimeMillis() < times.millis(prayer)
         ) {
             Toast.makeText(requireContext(), getString(R.string.tracker_not_yet, getString(item.label)), Toast.LENGTH_SHORT).show()
-            return
+            return true
         }
+        return false
+    }
+
+    private fun onItemClicked(item: TrackItem, row: View) {
+        val date = TimeUtil.dateString(offset)
+        if (blockedUntilTime(item, date)) return
         store.toggle(date, item)
         row.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
         render()
+    }
+
+    /** Long press (obligatory prayers except Jumat): mark as qadha (gold); long press again to go back to a plain tick. */
+    private fun onItemLongClicked(item: TrackItem, row: View): Boolean {
+        val date = TimeUtil.dateString(offset)
+        if (blockedUntilTime(item, date)) return true
+        store.toggleQadha(date, item)
+        render()
+        return true
     }
 
     /** Secondary line of a row: the clock time for obligatory prayers, a short note for sunnah prayers. */
@@ -142,7 +166,14 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
         for ((index, item) in items.withIndex()) {
             val row = inflater.inflate(R.layout.item_tracker_prayer, box, false)
             row.findViewById<TextView>(R.id.tracker_name).setText(item.label)
-            val cap = rowCaption(item, times)
+            val qadha = store.isQadha(date, item)
+            val baseCap = rowCaption(item, times)
+            val qadhaLabel = getString(R.string.tracker_qadha)
+            val cap = when {
+                !qadha -> baseCap
+                baseCap.isNullOrEmpty() -> qadhaLabel
+                else -> getString(R.string.tracker_note_with_time, baseCap, qadhaLabel)
+            }
             val time = row.findViewById<TextView>(R.id.tracker_time)
             time.text = cap ?: ""
             time.visibility = if (cap != null) View.VISIBLE else View.GONE
@@ -150,13 +181,27 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
                 if (index == items.size - 1) View.GONE else View.VISIBLE
             val done = store.isDone(date, item)
             row.findViewById<FrameLayout>(R.id.tracker_check_bg).setBackgroundResource(
-                if (done) R.drawable.bg_day_full else R.drawable.bg_day_empty
+                when {
+                    qadha -> R.drawable.bg_day_qadha
+                    done -> R.drawable.bg_day_full
+                    else -> R.drawable.bg_day_empty
+                }
             )
             row.findViewById<ImageView>(R.id.tracker_check).visibility = if (done) View.VISIBLE else View.INVISIBLE
             row.contentDescription = getString(
-                if (done) R.string.tracker_done_cd else R.string.tracker_not_done_cd, getString(item.label)
+                when {
+                    qadha -> R.string.tracker_qadha_cd
+                    done -> R.string.tracker_done_cd
+                    else -> R.string.tracker_not_done_cd
+                }, getString(item.label)
             )
             row.setOnClickListener { onItemClicked(item, row) }
+            if (item.canQadha) {
+                row.setOnLongClickListener { onItemLongClicked(item, row) }
+            } else {
+                row.setOnLongClickListener(null)
+                row.isLongClickable = false
+            }
             box.addView(row)
         }
     }
@@ -171,9 +216,11 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
         caption.text = when (offset) {
             0 -> getString(R.string.tracker_today)
             -1 -> getString(R.string.tracker_yesterday)
-            else -> SimpleDateFormat("EEEE, d MMM", Locale("id", "ID")).format(
-                Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }.time
-            )
+            else -> {
+                val day = Calendar.getInstance().apply { add(Calendar.DAY_OF_YEAR, offset) }
+                val sameYear = day.get(Calendar.YEAR) == Calendar.getInstance().get(Calendar.YEAR)
+                SimpleDateFormat(if (sameYear) "EEEE, d MMM" else "EEEE, d MMM yyyy", Locale("id", "ID")).format(day.time)
+            }
         }
         title.text = getString(R.string.tracker_progress, done, total)
         ring.setProgress(done, total)
@@ -181,7 +228,8 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
         val run = store.streak()
         streak.text = if (run > 0) getString(R.string.tracker_streak, run) else getString(R.string.tracker_streak_none)
 
-        // Week strip: number = everything done that day; solid green = all obligatory prayers done.
+        // Week strip: number = everything done that day; solid green = all obligatory prayers done;
+        // green with a gold ring = all done, but at least one was made up (qadha).
         val names = resources.getStringArray(R.array.weekdays_short)
         for ((i, cell) in dayViews.withIndex()) {
             val off = i - 6
@@ -192,9 +240,10 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
             cell.findViewById<TextView>(R.id.day_label).text = label
             val circle = cell.findViewById<TextView>(R.id.day_circle)
             circle.text = c.toString()
+            val withQadha = store.wajibCompleteWithQadha(d)
             when {
                 store.wajibComplete(d) -> {
-                    circle.setBackgroundResource(R.drawable.bg_day_full)
+                    circle.setBackgroundResource(if (withQadha) R.drawable.bg_day_full_qadha else R.drawable.bg_day_full)
                     circle.setTextColor(ContextCompat.getColor(ctx, R.color.on_dark))
                 }
                 c > 0 -> {
@@ -207,7 +256,9 @@ class TrackerFragment : Fragment(R.layout.fragment_tracker) {
                 }
             }
             cell.findViewById<View>(R.id.day_dot).visibility = if (off == offset) View.VISIBLE else View.INVISIBLE
-            cell.contentDescription = getString(R.string.tracker_day_cd, label, c)
+            cell.contentDescription = getString(
+                if (withQadha) R.string.tracker_day_qadha_cd else R.string.tracker_day_cd, label, c
+            )
         }
 
         // Two separate lists, one combined progress above

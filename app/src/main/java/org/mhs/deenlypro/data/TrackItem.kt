@@ -32,5 +32,8 @@ enum class TrackItem(
     BAKDIYAH_DZUHUR("bakdiyah_dzuhur", R.string.track_bakdiyah_dzuhur, R.string.track_note_bakdiyah_dzuhur, false, 11, null),
     BAKDIYAH_MAGHRIB("bakdiyah_maghrib", R.string.track_bakdiyah_maghrib, R.string.track_note_bakdiyah_maghrib, false, 12, null),
     BAKDIYAH_ISYA("bakdiyah_isya", R.string.track_bakdiyah_isya, R.string.track_note_bakdiyah_isya, false, 13, null),
-    TAUBAT("taubat", R.string.track_taubat, R.string.track_note_taubat, false, 14, null)
+    TAUBAT("taubat", R.string.track_taubat, R.string.track_note_taubat, false, 14, null);
+
+    /** Only the five obligatory prayers can be made up (qadha); Jumat and sunnah prayers cannot. */
+    val canQadha: Boolean get() = wajib && !fridayOnly
 }
