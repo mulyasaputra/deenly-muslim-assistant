@@ -70,6 +70,21 @@ object ReminderScheduler {
         }
     }
 
+    /** One-off "remind me again" alarm. Kept apart from [scheduleAll] so re-scheduling does not cancel it. */
+    fun snooze(ctx: Context, p: Prayer, minutes: Int) {
+        val app = ctx.applicationContext
+        val am = app.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val at = System.currentTimeMillis() + minutes * 60_000L
+        val intent = Intent(app, AlarmReceiver::class.java).setAction(ACTION)
+            .putExtra(EXTRA_PRAYER, p.key)
+            .putExtra(EXTRA_AT, at)
+            .putExtra(EXTRA_PRE, 0)
+        val pi = PendingIntent.getBroadcast(
+            app, 300 + p.ordinal, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        set(am, at, pi, canScheduleExact(app))
+    }
+
     private fun set(am: AlarmManager, at: Long, pi: PendingIntent, exact: Boolean) {
         try {
             if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)

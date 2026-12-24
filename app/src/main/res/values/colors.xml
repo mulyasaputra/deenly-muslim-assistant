@@ -31,4 +31,5 @@
     <color name="seg_bg">#E9E4D3</color>
     <color name="banner_bg">#FFF3D6</color>
     <color name="nav_ripple">#2616695D</color>
+    <color name="missed">#C65B4E</color>
 </resources>

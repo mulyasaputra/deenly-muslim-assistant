@@ -87,6 +87,26 @@ class Prefs(context: Context) {
         get() = sp.getInt("pre_minutes", 10)
         set(v) = sp.edit().putInt("pre_minutes", v).apply()
 
+    /** Full-screen, alarm-style reminder when an obligatory prayer time begins. */
+    var fullScreenAlarm: Boolean
+        get() = sp.getBoolean("full_screen_alarm", true)
+        set(v) = sp.edit().putBoolean("full_screen_alarm", v).apply()
+
+    /** One short vibration when the full-screen reminder appears (the reminder itself is silent). */
+    var alarmVibrate: Boolean
+        get() = sp.getBoolean("alarm_vibrate", true)
+        set(v) = sp.edit().putBoolean("alarm_vibrate", v).apply()
+
+    /** The permission guide for the full-screen reminder has been shown once. */
+    var alarmSetupShown: Boolean
+        get() = sp.getBoolean("alarm_setup_shown", false)
+        set(v) = sp.edit().putBoolean("alarm_setup_shown", v).apply()
+
+    /** Set when an alarm could not start the full-screen reminder (missing permission); shows the guide again. */
+    var alarmDegraded: Boolean
+        get() = sp.getBoolean("alarm_degraded", false)
+        set(v) = sp.edit().putBoolean("alarm_degraded", v).apply()
+
     fun reminderEnabled(p: Prayer): Boolean =
         sp.getBoolean("rem_" + p.key, p != Prayer.SUNRISE)
 
@@ -104,6 +124,32 @@ class Prefs(context: Context) {
     var arabicSize: Int
         get() = sp.getInt("arabic_size", 1)
         set(v) = sp.edit().putInt("arabic_size", v).apply()
+
+    var tajweedColoring: Boolean
+        get() = sp.getBoolean("tajweed_coloring", true)
+        set(v) = sp.edit().putBoolean("tajweed_coloring", v).apply()
+
+    /** 0 = Ikuti Aplikasi, 1 = Hijau Tua, 2 = Gelap, 3 = Terang, 4 = Emas */
+    var widgetBgTheme: Int
+        get() = sp.getInt("widget_bg_theme", 0)
+        set(v) = sp.edit().putInt("widget_bg_theme", v).apply()
+
+    /** 0 = 100% (Solid), 1 = 90%, 2 = 75%, 3 = 50%, 4 = 25% */
+    var widgetBgOpacity: Int
+        get() = sp.getInt("widget_bg_opacity", 0)
+        set(v) = sp.edit().putInt("widget_bg_opacity", v).apply()
+
+    fun getWidgetBgTheme(appWidgetId: Int): Int =
+        if (sp.contains("widget_bg_theme_$appWidgetId")) sp.getInt("widget_bg_theme_$appWidgetId", widgetBgTheme) else widgetBgTheme
+
+    fun setWidgetBgTheme(appWidgetId: Int, theme: Int) =
+        sp.edit().putInt("widget_bg_theme_$appWidgetId", theme).apply()
+
+    fun getWidgetBgOpacity(appWidgetId: Int): Int =
+        if (sp.contains("widget_bg_opacity_$appWidgetId")) sp.getInt("widget_bg_opacity_$appWidgetId", widgetBgOpacity) else widgetBgOpacity
+
+    fun setWidgetBgOpacity(appWidgetId: Int, opacity: Int) =
+        sp.edit().putInt("widget_bg_opacity_$appWidgetId", opacity).apply()
 
     // --- App updates: "ignore for a week" applies to one release tag.
     var updateSnoozeUntil: Long

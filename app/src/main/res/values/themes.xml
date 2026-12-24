@@ -16,6 +16,13 @@
         <item name="bottomSheetDialogTheme">@style/Theme.Deenly.BottomSheet</item>
     </style>
 
+    <!-- Full-screen prayer reminder: shown over the lock screen, so it carries its own background. -->
+    <style name="Theme.Deenly.Alarm" parent="Theme.Deenly">
+        <item name="android:windowBackground">@drawable/bg_alarm_screen</item>
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowShowWallpaper">false</item>
+    </style>
+
     <style name="Theme.Deenly.BottomSheet" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/Deenly.BottomSheetStyle</item>
     </style>

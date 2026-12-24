@@ -15,6 +15,24 @@ import org.mhs.deenlypro.util.TimeUtil
 
 object Notifications {
     const val CHANNEL = "prayer_times"
+    const val ALARM_CHANNEL = "prayer_alarm"
+
+    /** Channel of the full-screen reminder: loud banner, no sound of its own (the service plays the alarm). */
+    fun ensureAlarmChannel(ctx: Context) {
+        if (Build.VERSION.SDK_INT < 26) return
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (nm.getNotificationChannel(ALARM_CHANNEL) != null) return
+        val ch = NotificationChannel(
+            ALARM_CHANNEL,
+            ctx.getString(R.string.channel_alarm_name),
+            NotificationManager.IMPORTANCE_HIGH
+        )
+        ch.description = ctx.getString(R.string.channel_alarm_desc)
+        ch.setSound(null, null)
+        ch.enableVibration(false)
+        ch.lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+        nm.createNotificationChannel(ch)
+    }
 
     fun ensureChannel(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return

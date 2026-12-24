@@ -10,6 +10,7 @@ class DeenlyApp : Application() {
         super.onCreate()
         applyTheme(Prefs(this).theme)
         Notifications.ensureChannel(this)
+        Notifications.ensureAlarmChannel(this)
     }
 
     companion object {

@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import org.mhs.deenlypro.R
 import org.mhs.deenlypro.data.Ayah
 import org.mhs.deenlypro.data.Prefs
+import org.mhs.deenlypro.util.TajweedUtil
 import org.mhs.deenlypro.util.TranslitUtil
 
 class AyahAdapter(
@@ -76,7 +77,7 @@ class AyahAdapter(
         holder.number.text = ayah.number.toString()
         val sizes = intArrayOf(24, 28, 32)
         holder.arabic.textSize = sizes[prefs.arabicSize.coerceIn(0, 2)].toFloat()
-        holder.arabic.text = ayah.arabic
+        holder.arabic.text = TajweedUtil.format(ayah.arabic, prefs.tajweedColoring)
         holder.translit.visibility = if (prefs.showTranslit && ayah.translit.isNotBlank()) View.VISIBLE else View.GONE
         holder.translit.text = TranslitUtil.format(ayah.translit, prefs.translitStyle)
         holder.translation.text = ayah.translation

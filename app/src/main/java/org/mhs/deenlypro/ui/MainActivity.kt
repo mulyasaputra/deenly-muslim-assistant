@@ -17,6 +17,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import org.mhs.deenlypro.R
 import org.mhs.deenlypro.data.Prefs
+import org.mhs.deenlypro.reminder.AlarmPermissions
 import org.mhs.deenlypro.reminder.ReminderScheduler
 import org.mhs.deenlypro.util.Bg
 
@@ -80,6 +81,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
+        maybeShowAlarmSetup()
         val app = applicationContext
         Bg.io {
             // Remove update files that were already installed (or are outdated).
@@ -144,6 +146,27 @@ class MainActivity : AppCompatActivity() {
     fun openDoa(categoryId: String) {
         nav.select(2, true)
         (supportFragmentManager.findFragmentByTag("doa") as? DoaFragment)?.selectCategory(categoryId)
+    }
+
+    /**
+     * Android never asks for "alarm at exact time" or "display over other apps" by itself, so without this guide
+     * the full-screen reminder silently falls back to a plain notification when the app is closed.
+     * Shown once after install or update, and again whenever an alarm could not start the full-screen reminder.
+     */
+    private fun maybeShowAlarmSetup() {
+        val prefs = Prefs(this)
+        if (!prefs.fullScreenAlarm || !prefs.notificationsEnabled) return
+        if (AlarmPermissions.missingRequired(this) == 0) {
+            prefs.alarmDegraded = false
+            return
+        }
+        if (prefs.alarmSetupShown && !prefs.alarmDegraded) return
+        window.decorView.postDelayed({
+            if (isFinishing || isDestroyed) return@postDelayed
+            prefs.alarmSetupShown = true
+            prefs.alarmDegraded = false
+            AlarmSetupSheet.show(supportFragmentManager)
+        }, 2600)
     }
 
     private fun askNotificationPermissionOnce() {
