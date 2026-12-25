@@ -19,11 +19,14 @@ class AlarmReceiver : BroadcastReceiver() {
         val fresh = pre > 0 || Math.abs(now - at) < 10 * 60_000L
         val prefs = Prefs(app)
         if (prayer != null && fresh && prefs.notificationsEnabled) {
-            // The start of an obligatory prayer gets the full-screen reminder; "N minutes before" and sunrise stay plain notifications.
-            val wantsFullScreen = pre == 0 && prayer != Prayer.SUNRISE && prefs.fullScreenAlarm
-            val fullScreen = wantsFullScreen && PrayerAlarmService.start(app, prayer, at)
-            if (wantsFullScreen && !fullScreen) prefs.alarmDegraded = true // permissions missing: the app explains on next open
-            if (!fullScreen) Notifications.showPrayer(app, prayer, at, pre)
+            // The start of an obligatory prayer runs the alarm (overlay, vibration and/or audio, each switchable in
+            // Settings); "N minutes before" and sunrise stay plain notifications.
+            val wantsAlarm = pre == 0 && prayer != Prayer.SUNRISE &&
+                (prefs.fullScreenAlarm || prefs.alarmVibrate || prefs.alarmAudio)
+            val started = wantsAlarm && PrayerAlarmService.start(app, prayer, at)
+            // Permissions missing: the app explains on next open.
+            if (wantsAlarm && !started && prefs.fullScreenAlarm) prefs.alarmDegraded = true
+            if (!started) Notifications.showPrayer(app, prayer, at, pre)
         }
         val pending = goAsync()
         Bg.io {

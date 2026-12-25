@@ -97,6 +97,32 @@ class Prefs(context: Context) {
         get() = sp.getBoolean("alarm_vibrate", true)
         set(v) = sp.edit().putBoolean("alarm_vibrate", v).apply()
 
+    /** Sound when the prayer time begins. Off by default: the reminder is silent unless the user turns this on. */
+    var alarmAudio: Boolean
+        get() = sp.getBoolean("alarm_audio", false)
+        set(v) = sp.edit().putBoolean("alarm_audio", v).apply()
+
+    // Alarm sound, chosen separately for Subuh (its adzan differs) and for the other prayers.
+    private fun soundKey(name: String, fajr: Boolean) = if (fajr) "${name}_fajr" else name
+
+    /** 0 = the phone's own alarm sound (default), 1 = adzan bundled with the app, 2 = an audio file picked by the user. */
+    fun alarmSoundMode(fajr: Boolean): Int = sp.getInt(soundKey("alarm_sound_mode", fajr), 0)
+
+    fun alarmSoundUri(fajr: Boolean): String? = sp.getString(soundKey("alarm_sound_uri", fajr), null)
+
+    fun alarmSoundName(fajr: Boolean): String? = sp.getString(soundKey("alarm_sound_name", fajr), null)
+
+    fun setAlarmSoundMode(fajr: Boolean, mode: Int) =
+        sp.edit().putInt(soundKey("alarm_sound_mode", fajr), mode).apply()
+
+    /** Stores a picked audio file and selects it. */
+    fun setAlarmSoundFile(fajr: Boolean, uri: String, name: String?) =
+        sp.edit()
+            .putString(soundKey("alarm_sound_uri", fajr), uri)
+            .putString(soundKey("alarm_sound_name", fajr), name)
+            .putInt(soundKey("alarm_sound_mode", fajr), 2)
+            .apply()
+
     /** The permission guide for the full-screen reminder has been shown once. */
     var alarmSetupShown: Boolean
         get() = sp.getBoolean("alarm_setup_shown", false)

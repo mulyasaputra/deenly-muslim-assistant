@@ -1,765 +1,1485 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/scroll"
+    android:id="@+id/settings_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:overScrollMode="never"
-    android:paddingBottom="24dp">
+    android:layout_height="match_parent">
 
-    <LinearLayout
-        android:id="@+id/content"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/hub"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="@dimen/screen_pad"
-        android:paddingTop="4dp"
-        android:paddingEnd="@dimen/screen_pad">
-
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_location" />
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+        <LinearLayout
+            android:id="@+id/hub_location"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
 
-            <LinearLayout
-                android:id="@+id/row_auto"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_auto_location" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_auto"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_city"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_city" />
-
-                <TextView
-                    android:id="@+id/val_city"
-                    style="@style/Deenly.RowValue" />
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
+                    android:src="@drawable/ic_pin"
+                    app:tint="@color/accent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Deenly.RowLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_location" />
+
+                <TextView
+                    android:id="@+id/sub_location"
+                    style="@style/Deenly.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
             </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
         </LinearLayout>
 
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_times" />
-
         <LinearLayout
+            android:id="@+id/hub_reminders"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_bell"
+                    app:tint="@color/accent" />
+            </FrameLayout>
 
             <LinearLayout
-                android:id="@+id/row_method"
-                style="@style/Deenly.Row">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Deenly.RowLabel"
-                    android:text="@string/set_method" />
+                    android:layout_width="wrap_content"
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_reminders" />
 
                 <TextView
-                    android:id="@+id/val_method"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
+                    android:id="@+id/sub_reminders"
+                    style="@style/Deenly.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_madhab"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_madhab" />
-
-                <TextView
-                    android:id="@+id/val_madhab"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
         </LinearLayout>
 
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_reminders" />
-
         <LinearLayout
+            android:id="@+id/hub_alarm"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
 
-            <LinearLayout
-                android:id="@+id/row_notif"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_notifications" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_notif"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_exact"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_exact_alarm" />
-
-                <TextView
-                    android:id="@+id/val_exact"
-                    style="@style/Deenly.RowValue" />
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
+                    android:src="@drawable/ic_moon"
+                    app:tint="@color/accent" />
+            </FrameLayout>
 
             <LinearLayout
-                android:id="@+id/row_pre"
-                style="@style/Deenly.Row">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Deenly.RowLabel"
-                    android:text="@string/set_pre_reminder" />
-
-                <TextView
-                    android:id="@+id/val_pre"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_sunrise"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_sunrise_reminder" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_sunrise"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_fullscreen"
-                style="@style/Deenly.Row">
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_alarm" />
 
                 <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_fullscreen" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_fullscreen"
+                    android:id="@+id/sub_alarm"
+                    style="@style/Deenly.Caption"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_alarm_sound"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_alarm_sound" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_alarm_sound"
-                    android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_alarm_setup"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_alarm_setup" />
-
-                <TextView
-                    android:id="@+id/val_alarm_setup"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_alarm_test"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_alarm_test" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
         </LinearLayout>
 
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_display" />
-
         <LinearLayout
+            android:id="@+id/hub_display"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
 
-            <LinearLayout
-                android:id="@+id/row_theme"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_theme" />
-
-                <TextView
-                    android:id="@+id/val_theme"
-                    style="@style/Deenly.RowValue" />
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
+                    android:src="@drawable/ic_sliders"
+                    app:tint="@color/accent" />
+            </FrameLayout>
 
             <LinearLayout
-                android:id="@+id/row_size"
-                style="@style/Deenly.Row">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Deenly.RowLabel"
-                    android:text="@string/set_arabic_size" />
-
-                <TextView
-                    android:id="@+id/val_size"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_tajweed"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_tajweed" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_tajweed"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/row_timefmt"
-                style="@style/Deenly.Row">
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_display" />
 
                 <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_time_format" />
-
-                <TextView
-                    android:id="@+id/val_timefmt"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_translit"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_translit" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_translit"
+                    android:id="@+id/sub_display"
+                    style="@style/Deenly.Caption"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
             </LinearLayout>
 
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_translit_style"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_translit_style" />
-
-                <TextView
-                    android:id="@+id/val_translit_style"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
         </LinearLayout>
 
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_widget" />
-
         <LinearLayout
+            android:id="@+id/hub_tracker"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
 
-            <LinearLayout
-                android:id="@+id/row_widget_bg_theme"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_widget_bg_theme" />
-
-                <TextView
-                    android:id="@+id/val_widget_bg_theme"
-                    style="@style/Deenly.RowValue" />
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
+                    android:src="@drawable/ic_check_circle"
+                    app:tint="@color/accent" />
+            </FrameLayout>
 
             <LinearLayout
-                android:id="@+id/row_widget_bg_opacity"
-                style="@style/Deenly.Row">
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     style="@style/Deenly.RowLabel"
-                    android:text="@string/set_widget_bg_opacity" />
-
-                <TextView
-                    android:id="@+id/val_widget_bg_opacity"
-                    style="@style/Deenly.RowValue" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_tracker" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/row_sunnah"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_sunnah" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_sunnah"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_jumat"
-                style="@style/Deenly.Row">
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_tracker" />
 
                 <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_jumat" />
-
-                <androidx.appcompat.widget.SwitchCompat
-                    android:id="@+id/sw_jumat"
+                    android:id="@+id/sub_tracker"
+                    style="@style/Deenly.Caption"
                     android:layout_width="wrap_content"
-                    android:layout_height="44dp"
-                    android:clickable="false"
-                    android:focusable="false"
-                    app:thumbTint="@color/white"
-                    app:trackTint="@color/switch_track" />
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
             </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
         </LinearLayout>
 
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/hub_backup"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_backup" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_share"
+                    app:tint="@color/accent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Deenly.RowLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_backup" />
+
+                <TextView
+                    android:id="@+id/sub_backup"
+                    style="@style/Deenly.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/hub_about"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_card"
+            android:foreground="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="14dp">
+
+            <FrameLayout
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="@drawable/bg_icon_tile">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_badge_star"
+                    app:tint="@color/accent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    style="@style/Deenly.RowLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_weight="0"
+                    android:textSize="15sp"
+                    android:text="@string/hub_about" />
+
+                <TextView
+                    android:id="@+id/sub_about"
+                    style="@style/Deenly.Caption"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:ellipsize="end"
+                    android:maxLines="1" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_right"
+                app:tint="@color/muted" />
+        </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_location"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/row_backup"
-                style="@style/Deenly.Row">
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
 
                 <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_backup_create" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:background="@drawable/bg_divider" />
-
-            <LinearLayout
-                android:id="@+id/row_restore"
-                style="@style/Deenly.Row">
-
-                <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_backup_restore" />
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <TextView
-            style="@style/Deenly.Caption"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginTop="8dp"
-            android:text="@string/set_backup_hint" />
-
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_update" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical">
-
-            <LinearLayout
-                android:id="@+id/row_update"
-                style="@style/Deenly.Row"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp">
+                    style="@style/Deenly.Group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/set_group_location" />
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:background="@drawable/bg_card"
                     android:orientation="vertical">
 
-                    <TextView
-                        style="@style/Deenly.RowLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_weight="0"
-                        android:text="@string/set_update" />
+                    <LinearLayout
+                        android:id="@+id/row_auto"
+                        style="@style/Deenly.Row">
 
-                    <TextView
-                        android:id="@+id/val_update"
-                        style="@style/Deenly.Caption"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp" />
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_auto_location" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_auto"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_city"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_city" />
+
+                        <TextView
+                            android:id="@+id/val_city"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <TextView
-                    android:id="@+id/badge_update"
+                    style="@style/Deenly.Group"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginEnd="8dp"
-                    android:paddingStart="10dp"
-                    android:paddingTop="3dp"
-                    android:paddingEnd="10dp"
-                    android:paddingBottom="3dp"
-                    android:textSize="12sp"
-                    android:textStyle="bold"
-                    android:visibility="gone" />
+                    android:layout_marginTop="16dp"
+                    android:text="@string/set_group_times" />
 
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_method"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_method" />
+
+                        <TextView
+                            android:id="@+id/val_method"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_madhab"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_madhab" />
+
+                        <TextView
+                            android:id="@+id/val_madhab"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
         </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-        <TextView
-            style="@style/Deenly.Group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/set_group_about" />
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_reminders"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_notif"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_notifications" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_notif"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_exact"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_exact_alarm" />
+
+                        <TextView
+                            android:id="@+id/val_exact"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_pre"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_pre_reminder" />
+
+                        <TextView
+                            android:id="@+id/val_pre"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_sunrise"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_sunrise_reminder" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_sunrise"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_alarm"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_fullscreen"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_overlay" />
+                            <TextView
+                                style="@style/Deenly.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/set_alarm_overlay_desc" />
+                        </LinearLayout>
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_fullscreen"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_alarm_vibrate"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_vibrate" />
+                            <TextView
+                                style="@style/Deenly.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/set_alarm_vibrate_desc" />
+                        </LinearLayout>
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_alarm_vibrate"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_alarm_audio"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_audio" />
+                            <TextView
+                                style="@style/Deenly.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:text="@string/set_alarm_audio_desc" />
+                        </LinearLayout>
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_alarm_audio"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_alarm_tone_fajr"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_tone_fajr" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/val_alarm_tone_fajr"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@drawable/bg_divider" />
 
             <LinearLayout
-                android:id="@+id/row_sources"
-                style="@style/Deenly.Row">
+                        android:id="@+id/row_alarm_tone"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_tone" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/val_alarm_tone"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_alarm_setup"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_setup" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/val_alarm_setup"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_alarm_test"
+                        style="@style/Deenly.Row">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_alarm_test" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
 
                 <TextView
-                    style="@style/Deenly.RowLabel"
-                    android:text="@string/set_sources" />
+                    style="@style/Deenly.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/set_alarm_hint" />
 
-                                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:layout_marginEnd="8dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_right"
-                    app:tint="@color/muted" />
-            </LinearLayout>
         </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
-    </LinearLayout>
-</androidx.core.widget.NestedScrollView>
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_display"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+                <TextView
+                    style="@style/Deenly.Group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/set_group_display" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_theme"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_theme" />
+
+                        <TextView
+                            android:id="@+id/val_theme"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_size"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_arabic_size" />
+
+                        <TextView
+                            android:id="@+id/val_size"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_tajweed"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_tajweed" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_tajweed"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/row_timefmt"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_time_format" />
+
+                        <TextView
+                            android:id="@+id/val_timefmt"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_translit"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_translit" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_translit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_translit_style"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_translit_style" />
+
+                        <TextView
+                            android:id="@+id/val_translit_style"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Deenly.Group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/set_group_widget" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_widget_bg_theme"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_widget_bg_theme" />
+
+                        <TextView
+                            android:id="@+id/val_widget_bg_theme"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_widget_bg_opacity"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_widget_bg_opacity" />
+
+                        <TextView
+                            android:id="@+id/val_widget_bg_opacity"
+                            style="@style/Deenly.RowValue" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_tracker"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_sunnah"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_sunnah" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_sunnah"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_jumat"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_jumat" />
+
+                        <androidx.appcompat.widget.SwitchCompat
+                            android:id="@+id/sw_jumat"
+                            android:layout_width="wrap_content"
+                            android:layout_height="44dp"
+                            android:clickable="false"
+                            android:focusable="false"
+                            app:thumbTint="@color/white"
+                            app:trackTint="@color/switch_track" />
+                    </LinearLayout>
+                </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_backup"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_backup"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_backup_create" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:background="@drawable/bg_divider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_restore"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_backup_restore" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Deenly.Caption"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/set_backup_hint" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/page_about"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingBottom="24dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_pad"
+            android:paddingTop="6dp"
+            android:paddingEnd="@dimen/screen_pad">
+
+                <TextView
+                    style="@style/Deenly.Group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="0dp"
+                    android:text="@string/set_group_update" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_update"
+                        style="@style/Deenly.Row"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                style="@style/Deenly.RowLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_weight="0"
+                                android:text="@string/set_update" />
+
+                            <TextView
+                                android:id="@+id/val_update"
+                                style="@style/Deenly.Caption"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/badge_update"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:paddingStart="10dp"
+                            android:paddingTop="3dp"
+                            android:paddingEnd="10dp"
+                            android:paddingBottom="3dp"
+                            android:textSize="12sp"
+                            android:textStyle="bold"
+                            android:visibility="gone" />
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Deenly.Group"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/set_group_about" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/bg_card"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/row_sources"
+                        style="@style/Deenly.Row">
+
+                        <TextView
+                            style="@style/Deenly.RowLabel"
+                            android:text="@string/set_sources" />
+
+                                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="8dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_right"
+                            app:tint="@color/muted" />
+                    </LinearLayout>
+                </LinearLayout>
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</FrameLayout>

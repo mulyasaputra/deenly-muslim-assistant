@@ -12,6 +12,11 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.os.IBinder
 import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -26,6 +31,7 @@ import androidx.core.content.ContextCompat
 import org.mhs.deenlypro.R
 import org.mhs.deenlypro.data.Prayer
 import org.mhs.deenlypro.data.Prefs
+import org.mhs.deenlypro.ui.MainActivity
 import org.mhs.deenlypro.ui.PrayerAlarmActivity
 
 /**
@@ -35,8 +41,9 @@ import org.mhs.deenlypro.ui.PrayerAlarmActivity
  *  - Phone in use: with the "display over other apps" permission the same screen is drawn as an overlay window,
  *    on top of any app and the home screen; without it the notification appears as a heads-up banner.
  *
- * The reminder is silent: one short vibration when it appears, then it stays on screen until the user closes it
- * (or the next prayer's reminder replaces it). Runs as a foreground service so it survives while it is showing.
+ * Overlay, vibration (once) and audio are switched independently in Settings. With the overlay on, the screen stays
+ * until the user closes it (or the next prayer replaces it). With it off, the service ends after vibrating / playing
+ * and leaves an ordinary notification behind.
  */
 class PrayerAlarmService : Service() {
 
@@ -52,6 +59,8 @@ class PrayerAlarmService : Service() {
         private const val EXTRA_AT = "at"
         private const val EXTRA_TEST = "test"
         private const val NOTIF_ID = 2001
+        /** The phone's alarm tone loops, so it is cut off after this long. */
+        private const val TONE_MS = 60_000L
 
         /** The reminder currently showing, read by the activity. */
         @Volatile
@@ -86,6 +95,8 @@ class PrayerAlarmService : Service() {
     }
 
     private var overlay: View? = null
+    private var player: MediaPlayer? = null
+    private val handler = Handler(Looper.getMainLooper())
     private var running = false
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -115,7 +126,9 @@ class PrayerAlarmService : Service() {
         if (running) cleanup()
         active = info
 
-        val notification = buildNotification(info)
+        val prefs = Prefs(applicationContext)
+        val overlayOn = prefs.fullScreenAlarm
+        val notification = buildNotification(info, overlayOn, ongoing = true)
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 startForeground(NOTIF_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
@@ -132,8 +145,14 @@ class PrayerAlarmService : Service() {
         }
         running = true
 
-        val prefs = Prefs(applicationContext)
         if (prefs.alarmVibrate) vibrateOnce()
+        if (prefs.alarmAudio) startAudio(prefs)
+
+        if (!overlayOn) {
+            // Nothing to keep on screen: leave as soon as there is no sound playing.
+            if (player == null) leaveNotification(info)
+            return
+        }
 
         // Phone in use and permitted to draw over other apps: show the screen right on top of whatever is open.
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -160,33 +179,110 @@ class PrayerAlarmService : Service() {
     private fun canDrawOverlays(ctx: Context): Boolean =
         Build.VERSION.SDK_INT < 23 || Settings.canDrawOverlays(ctx)
 
-    private fun buildNotification(info: Info): Notification {
+    private fun buildNotification(info: Info, overlayOn: Boolean, ongoing: Boolean): Notification {
         Notifications.ensureAlarmChannel(this)
         val name = getString(info.prayer.label)
         val clock = org.mhs.deenlypro.util.TimeUtil.display(this, org.mhs.deenlypro.util.TimeUtil.clock(info.atMillis))
+        val target = if (overlayOn) {
+            Intent(this, PrayerAlarmActivity::class.java)
+        } else {
+            Intent(this, MainActivity::class.java)
+        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         val screen = PendingIntent.getActivity(
-            this, 10,
-            Intent(this, PrayerAlarmActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+            this, if (overlayOn) 10 else 13, target,
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         fun action(code: Int, a: String) = PendingIntent.getService(
             this, code, Intent(this, PrayerAlarmService::class.java).setAction(a),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return NotificationCompat.Builder(this, Notifications.ALARM_CHANNEL)
+        val builder = NotificationCompat.Builder(this, Notifications.ALARM_CHANNEL)
             .setSmallIcon(R.drawable.ic_moon)
             .setContentTitle(getString(R.string.notif_title_now, name))
             .setContentText(getString(R.string.notif_text_now, name, clock))
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-            .setOngoing(true)
+            .setOngoing(ongoing)
+            .setAutoCancel(!ongoing)
             .setOnlyAlertOnce(true)
             .setContentIntent(screen)
-            .setFullScreenIntent(screen, true)
-            .addAction(0, getString(R.string.alarm_action_close), action(11, ACTION_DISMISS))
-            .addAction(0, getString(R.string.alarm_action_snooze, PrayerAlarmView.SNOOZE_MINUTES), action(12, ACTION_SNOOZE))
-            .build()
+        if (overlayOn) builder.setFullScreenIntent(screen, true)
+        if (ongoing) {
+            builder.addAction(0, getString(R.string.alarm_action_close), action(11, ACTION_DISMISS))
+                .addAction(0, getString(R.string.alarm_action_snooze, PrayerAlarmView.SNOOZE_MINUTES), action(12, ACTION_SNOOZE))
+        }
+        return builder.build()
+    }
+
+    /** Ends the service but keeps the prayer notification (used when the overlay is switched off). */
+    private fun leaveNotification(info: Info) {
+        stopAudio()
+        stopForeground(STOP_FOREGROUND_DETACH)
+        (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
+            .notify(NOTIF_ID, buildNotification(info, overlayOn = false, ongoing = false))
+        active = null
+        running = false
+        stopSelf()
+    }
+
+    private fun startAudio(prefs: Prefs) {
+        val fajr = active?.prayer == Prayer.FAJR
+        val mode = prefs.alarmSoundMode(fajr)
+        val custom = prefs.alarmSoundUri(fajr)
+        val adzan = if (fajr) R.raw.azan_subuh else R.raw.azan
+        if (mode == 1 && play(loop = false) {
+                resources.openRawResourceFd(adzan).use { setDataSource(it.fileDescriptor, it.startOffset, it.length) }
+            }
+        ) return
+        if (mode == 2 && custom != null &&
+            play(loop = false) { setDataSource(applicationContext, Uri.parse(custom)) }
+        ) return
+        // Default, and the fallback when the chosen file can no longer be read.
+        val tone = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        if (play(loop = true) { setDataSource(applicationContext, tone) }) {
+            handler.postDelayed({ onAudioFinished() }, TONE_MS)
+        }
+    }
+
+    private fun play(loop: Boolean, source: MediaPlayer.() -> Unit): Boolean {
+        val mp = MediaPlayer()
+        return try {
+            mp.setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            mp.source()
+            mp.isLooping = loop
+            mp.setWakeMode(applicationContext, PowerManager.PARTIAL_WAKE_LOCK)
+            mp.setOnCompletionListener { onAudioFinished() }
+            mp.prepare()
+            mp.start()
+            player = mp
+            true
+        } catch (_: Exception) {
+            mp.release()
+            false
+        }
+    }
+
+    private fun onAudioFinished() {
+        stopAudio()
+        val info = active ?: return
+        if (!Prefs(applicationContext).fullScreenAlarm) leaveNotification(info)
+    }
+
+    private fun stopAudio() {
+        handler.removeCallbacksAndMessages(null)
+        try {
+            player?.stop()
+        } catch (_: Exception) {
+        }
+        player?.release()
+        player = null
     }
 
     private fun showOverlay(info: Info) {
@@ -248,6 +344,7 @@ class PrayerAlarmService : Service() {
     }
 
     private fun cleanup() {
+        stopAudio()
         vibrator()?.cancel()
         overlay?.let {
             try {

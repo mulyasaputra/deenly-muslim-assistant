@@ -27,7 +27,8 @@ object BackupManager {
     /** Device-specific or transient values that must not travel between phones. */
     private val EXCLUDED_PREFS = setOf(
         "auto_name", "auto_lat", "auto_lng", "update_snooze_until", "update_snooze_tag",
-        "alarm_setup_shown", "alarm_degraded"
+        "alarm_setup_shown", "alarm_degraded", "alarm_sound_mode", "alarm_sound_uri", "alarm_sound_name",
+        "alarm_sound_mode_fajr", "alarm_sound_uri_fajr", "alarm_sound_name_fajr"
     )
     /** Home-screen widget settings are stored per widget id, and ids differ on every device. */
     private val WIDGET_ID_KEY = Regex("^widget_bg_(theme|opacity)_\\d+$")

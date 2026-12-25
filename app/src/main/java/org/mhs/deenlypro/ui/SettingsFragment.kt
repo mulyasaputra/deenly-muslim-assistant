@@ -46,9 +46,67 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             if (uri != null) confirmRestore(uri)
         }
 
+    private val pickTone =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) useToneFile(uri, fajr = false)
+        }
+    private val pickFajrTone =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) useToneFile(uri, fajr = true)
+        }
+
+    /** A settings category: its row on the overview, the page it opens and the page title. */
+    private class Page(val entry: Int, val content: Int, val title: Int)
+
+    private val pages = listOf(
+        Page(R.id.hub_location, R.id.page_location, R.string.hub_location),
+        Page(R.id.hub_reminders, R.id.page_reminders, R.string.hub_reminders),
+        Page(R.id.hub_alarm, R.id.page_alarm, R.string.hub_alarm),
+        Page(R.id.hub_display, R.id.page_display, R.string.hub_display),
+        Page(R.id.hub_tracker, R.id.page_tracker, R.string.hub_tracker),
+        Page(R.id.hub_backup, R.id.page_backup, R.string.hub_backup),
+        Page(R.id.hub_about, R.id.page_about, R.string.hub_about)
+    )
+
+    /** Index into [pages] of the open category, -1 on the overview. */
+    private var openPage = -1
+
+    private fun showPage(index: Int, animate: Boolean) {
+        val v = view ?: return
+        openPage = index
+        v.findViewById<View>(R.id.hub).visibility = if (index < 0) View.VISIBLE else View.GONE
+        pages.forEachIndexed { i, p ->
+            v.findViewById<View>(p.content).visibility = if (i == index) View.VISIBLE else View.GONE
+        }
+        (activity as? SettingsActivity)?.setPageTitle(pages.getOrNull(index)?.title)
+        if (animate) {
+            val shown = v.findViewById<View>(pages.getOrNull(index)?.content ?: R.id.hub)
+            shown.alpha = 0f
+            shown.translationX = (if (index < 0) -24 else 24) * resources.displayMetrics.density
+            shown.animate().alpha(1f).translationX(0f).setDuration(160).start()
+        }
+    }
+
+    /** @return true if a category page was open and has been closed. */
+    fun closePage(): Boolean {
+        if (openPage < 0) return false
+        showPage(-1, animate = true)
+        return true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("page", openPage)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         prefs = Prefs(requireContext())
-        view.findViewById<View>(R.id.scroll).applyBottomInset()
+        view.findViewById<View>(R.id.hub).applyBottomInset()
+        pages.forEachIndexed { i, p ->
+            view.findViewById<View>(p.content).applyBottomInset()
+            click(view, p.entry) { showPage(i, animate = true) }
+        }
+        showPage(savedInstanceState?.getInt("page", -1) ?: -1, animate = false)
 
         click(view, R.id.row_auto) {
             val on = !prefs.autoLocation
@@ -96,14 +154,18 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             if (on && AlarmPermissions.missingRequired(requireContext()) > 0) AlarmSetupSheet.show(parentFragmentManager)
             bind()
         }
-        click(view, R.id.row_alarm_sound) {
+        click(view, R.id.row_alarm_vibrate) {
             prefs.alarmVibrate = !prefs.alarmVibrate
             bind()
         }
-        click(view, R.id.row_alarm_setup) { AlarmSetupSheet.show(parentFragmentManager) }
-        click(view, R.id.row_alarm_test) {
-            PrayerAlarmService.start(requireContext().applicationContext, Prayer.DHUHR, System.currentTimeMillis(), test = true)
+        click(view, R.id.row_alarm_audio) {
+            prefs.alarmAudio = !prefs.alarmAudio
+            bind()
         }
+        click(view, R.id.row_alarm_tone_fajr) { chooseTone(fajr = true) }
+        click(view, R.id.row_alarm_tone) { chooseTone(fajr = false) }
+        click(view, R.id.row_alarm_setup) { AlarmSetupSheet.show(parentFragmentManager) }
+        click(view, R.id.row_alarm_test) { chooseTest() }
         click(view, R.id.row_theme) { chooseTheme() }
         click(view, R.id.row_size) { chooseSize() }
         click(view, R.id.row_tajweed) {
@@ -183,7 +245,13 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         v.findViewById<TextView>(R.id.val_pre).text = preLabel(prefs.preMinutes)
         v.findViewById<SwitchCompat>(R.id.sw_sunrise).isChecked = prefs.reminderEnabled(Prayer.SUNRISE)
         v.findViewById<SwitchCompat>(R.id.sw_fullscreen).isChecked = prefs.fullScreenAlarm
-        v.findViewById<SwitchCompat>(R.id.sw_alarm_sound).isChecked = prefs.alarmVibrate
+        v.findViewById<SwitchCompat>(R.id.sw_alarm_vibrate).isChecked = prefs.alarmVibrate
+        v.findViewById<SwitchCompat>(R.id.sw_alarm_audio).isChecked = prefs.alarmAudio
+        v.findViewById<TextView>(R.id.val_alarm_tone_fajr).text = toneLabel(fajr = true)
+        v.findViewById<TextView>(R.id.val_alarm_tone).text = toneLabel(fajr = false)
+        // The sounds only matter while audio is on.
+        v.findViewById<View>(R.id.row_alarm_tone_fajr).alpha = if (prefs.alarmAudio) 1f else 0.5f
+        v.findViewById<View>(R.id.row_alarm_tone).alpha = if (prefs.alarmAudio) 1f else 0.5f
         val missing = AlarmPermissions.missingRequired(ctx)
         v.findViewById<TextView>(R.id.val_alarm_setup).text =
             if (missing == 0) getString(R.string.set_perm_on) else getString(R.string.set_perm_needs)
@@ -198,6 +266,96 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         v.findViewById<TextView>(R.id.val_translit_style).text = translitStyleLabels()[prefs.translitStyle.coerceIn(0, 2)]
         v.findViewById<TextView>(R.id.val_widget_bg_theme).text = widgetBgThemeLabels()[prefs.widgetBgTheme.coerceIn(0, 4)]
         v.findViewById<TextView>(R.id.val_widget_bg_opacity).text = widgetBgOpacityLabels()[prefs.widgetBgOpacity.coerceIn(0, 4)]
+        bindOverview(v)
+    }
+
+    /** One-line state of each category, shown on the overview. */
+    private fun bindOverview(v: View) {
+        fun set(id: Int, text: String) {
+            v.findViewById<TextView>(id).text = text
+        }
+        fun value(id: Int) = v.findViewById<TextView>(id).text.toString()
+        fun onOff(on: Boolean) = getString(if (on) R.string.hub_sub_on_short else R.string.hub_sub_off_short)
+
+        set(R.id.sub_location, getString(R.string.hub_sub_location, value(R.id.val_city), value(R.id.val_madhab)))
+        set(
+            R.id.sub_reminders,
+            if (prefs.notificationsEnabled) getString(R.string.hub_sub_reminders_on, value(R.id.val_pre))
+            else getString(R.string.hub_sub_off)
+        )
+        val alarm = listOfNotNull(
+            getString(R.string.set_alarm_overlay).takeIf { prefs.fullScreenAlarm },
+            getString(R.string.set_alarm_vibrate).takeIf { prefs.alarmVibrate },
+            getString(R.string.set_alarm_audio).takeIf { prefs.alarmAudio }
+        )
+        set(R.id.sub_alarm, if (alarm.isEmpty()) getString(R.string.hub_sub_alarm_none) else alarm.joinToString(" · "))
+        set(R.id.sub_display, value(R.id.val_theme) + " · " + value(R.id.val_size))
+        set(R.id.sub_tracker, getString(R.string.hub_sub_tracker, onOff(prefs.showSunnah), onOff(prefs.showJumat)))
+        set(R.id.sub_backup, getString(R.string.hub_sub_backup))
+        val version = org.mhs.deenlypro.data.UpdateRepository.currentVersion(requireContext())
+        set(R.id.sub_about, getString(R.string.set_update_version, version))
+    }
+
+    private fun toneLabel(fajr: Boolean): String = when {
+        prefs.alarmSoundMode(fajr) == 1 -> getString(R.string.set_tone_azan)
+        prefs.alarmSoundMode(fajr) == 2 && prefs.alarmSoundUri(fajr) != null ->
+            prefs.alarmSoundName(fajr) ?: getString(R.string.set_tone_file_default)
+        else -> getString(R.string.set_tone_system)
+    }
+
+    /** Phone alarm tone (default), the bundled adzan (Subuh has its own recording) or any audio file. */
+    private fun chooseTone(fajr: Boolean) {
+        val labels = ArrayList<String>()
+        val actions = ArrayList<() -> Unit>()
+        labels.add(getString(R.string.set_tone_system))
+        actions.add { prefs.setAlarmSoundMode(fajr, 0) }
+        labels.add(getString(R.string.set_tone_azan))
+        actions.add { prefs.setAlarmSoundMode(fajr, 1) }
+        if (prefs.alarmSoundUri(fajr) != null) {
+            val name = prefs.alarmSoundName(fajr) ?: getString(R.string.set_tone_file_default)
+            labels.add(getString(R.string.set_tone_file, name))
+            actions.add { prefs.setAlarmSoundMode(fajr, 2) }
+        }
+        labels.add(getString(R.string.set_tone_pick))
+        actions.add { (if (fajr) pickFajrTone else pickTone).launch(arrayOf("audio/*")) }
+        // Modes 0, 1 and 2 are listed in that order, so the mode is also the checked position.
+        val checked = prefs.alarmSoundMode(fajr).coerceAtMost(labels.size - 2)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle(if (fajr) R.string.set_alarm_tone_fajr else R.string.set_alarm_tone)
+            .setSingleChoiceItems(labels.toTypedArray(), checked) { d, which ->
+                actions[which]()
+                d.dismiss()
+                bind()
+            }
+            .setNegativeButton(R.string.set_cancel, null)
+            .show()
+    }
+
+    /** Shows the reminder right away, as for Subuh or as for another prayer, so both sounds can be checked. */
+    private fun chooseTest() {
+        val labels = arrayOf(getString(R.string.set_test_fajr), getString(R.string.set_test_other))
+        AlertDialog.Builder(requireContext())
+            .setTitle(R.string.set_alarm_test)
+            .setItems(labels) { _, which ->
+                val prayer = if (which == 0) Prayer.FAJR else Prayer.DHUHR
+                PrayerAlarmService.start(requireContext().applicationContext, prayer, System.currentTimeMillis(), test = true)
+            }
+            .setNegativeButton(R.string.set_cancel, null)
+            .show()
+    }
+
+    private fun useToneFile(uri: Uri, fajr: Boolean) {
+        val resolver = requireContext().contentResolver
+        // Keep read access so the alarm can still open the file after a restart.
+        runCatching { resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+        val name = runCatching {
+            resolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+        }.getOrNull()
+        prefs.setAlarmSoundFile(fajr, uri.toString(), name)
+        bind()
     }
 
     private fun widgetBgThemeLabels() = arrayOf(

@@ -4,6 +4,8 @@ import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import org.mhs.deenlypro.R
@@ -30,13 +32,27 @@ class SettingsActivity : AppCompatActivity() {
         controller.isAppearanceLightNavigationBars = !night
 
         findViewById<View>(R.id.topbar).applyTopInset()
-        findViewById<View>(R.id.btn_back).setOnClickListener { finish() }
+        findViewById<View>(R.id.btn_back).setOnClickListener { goBack() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = goBack()
+        })
 
         if (savedInstanceState == null) {
             supportFragmentManager.beginTransaction()
                 .replace(R.id.settings_container, SettingsFragment())
                 .commit()
         }
+    }
+
+    /** Back goes from a category page to the settings overview first, then leaves Settings. */
+    private fun goBack() {
+        val page = supportFragmentManager.findFragmentById(R.id.settings_container) as? SettingsFragment
+        if (page?.closePage() != true) finish()
+    }
+
+    /** Title of the open category, or null for the overview. */
+    fun setPageTitle(title: Int?) {
+        findViewById<TextView>(R.id.settings_title).setText(title ?: R.string.set_title)
     }
 
     @Suppress("DEPRECATION")

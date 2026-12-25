@@ -3,6 +3,7 @@
 ![Android SDK 37](https://img.shields.io/badge/Android-SDK%2037-0F4C45?style=for-the-badge&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-1.9-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-gold?style=for-the-badge)
+![Version](https://img.shields.io/badge/Version-0.6.0-0F4C45?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Active-brightgreen?style=for-the-badge)
 
 **Deenly** adalah aplikasi asisten ibadah harian Muslim untuk Android yang dirancang dengan antarmuka modern, elegan, dan ringan menggunakan **Material Design 3**. Deenly membantu umat Muslim dalam menjalankan ibadah harian secara konsisten, mulai dari pengingat waktu sholat, pembacaan Al-Qur'an, dzikir & doa harian, kalender Hijriah interaktif, hingga pelacakan progres ibadah (Prayer Tracker).
@@ -15,6 +16,7 @@
 - **Perhitungan Akurat**: Mendukung berbagai metode perhitungan waktu sholat dunia (Kemenag RI, MWL, ISNA, Umm al-Qura, Singapura, dll.).
 - **Visualisasi SunArc**: Grafis lengkungan matahari interaktif (`SunArcView`) yang menampilkan posisi matahari dan hitung mundur menuju waktu sholat berikutnya.
 - **Pengingat Notifikasi**: Notifikasi & alarm pengingat waktu sholat wajib dan terbit.
+- **Alarm yang Bisa Diatur**: Pilih overlay layar penuh, getar, dan audio secara terpisah. Gunakan nada alarm HP, rekaman adzan bawaan (terpisah untuk Subuh), atau file audio sendiri.
 - **Lokasi Otomatis & Manual**: Deteksi lokasi GPS atau pencarian daftar kota di Indonesia.
 
 ### 📅 2. Kalender Hijriah Interaktif
@@ -38,6 +40,10 @@
 ### 📊 5. Pelacak Sholat (Prayer Tracker)
 - **Pelacakan Sholat Wajib & Sunnah**: Catat pelaksanaan sholat 5 waktu serta ibadah sunnah (Tahajud, Witir, Duha, Qabliyah, Ba'diyah, Jumat).
 - **Statistik & Rangkaian (Streak)**: Perhitungan persentase progres harian, mingguan, bulanan, serta catatan rangkaian hari beruntun (*streak*).
+- **Cadangan Data**: Ekspor dan pulihkan preferensi serta catatan ibadah.
+
+### 🔔 Pengaturan Alarm Sholat
+Di halaman Pengaturan, overlay, getar, dan audio dapat diaktifkan sendiri-sendiri untuk waktu sholat wajib. Audio dapat memakai alarm bawaan perangkat, rekaman adzan aplikasi, atau file audio pilihan. Rekaman Subuh memiliki pilihan tersendiri. Jika overlay dimatikan, pengingat tampil sebagai notifikasi biasa.
 
 ---
 
@@ -89,6 +95,7 @@ Deenly dibangun menggunakan standar pengembangan Android modern:
 - **Jadwal Sholat, Kalender, & Doa**: [UmmahAPI](https://ummahapi.com)
 - **Cadangan Jadwal Sholat**: Aladhan API & Metode Kemenag RI
 - **Teks Al-Qur'an**: [Tanzil.net](https://tanzil.net) (Lisensi CC BY 3.0)
+- **Rekaman Adzan**: Rekaman Masjidil Haram oleh Seyfula Islam dan rekaman adzan Subuh Masjid Malmö oleh Islamic Center Malmö, dari Wikimedia Commons (CC BY 3.0).
 
 ---
 
